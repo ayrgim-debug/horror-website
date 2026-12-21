@@ -269,16 +269,16 @@ body.fine #cursorEye{display:block}
 #screamer.out{animation:scrOut .4s steps(5) both}
 @keyframes scrOut{to{opacity:0}}
 
-/* ---------- BSOD ---------- */
-#bsod{position:absolute;inset:0;z-index:88;background:#0d1f9e;color:#e8e8e8;
-  font-family:var(--mono);padding:clamp(20px,6vh,70px) clamp(16px,6vw,80px);
-  font-size:clamp(12px,2.4vw,17px);line-height:1.75;overflow:hidden;
-  animation:msgIn .25s steps(3) both}
+/* ---------- BSOD: классический «синий экран смерти» Windows ---------- */
+#bsod{position:absolute;inset:0;z-index:88;background:#0000a8;color:#ffffff;
+  font-family:"Lucida Console","Consolas","DejaVu Sans Mono","Courier New",monospace;
+  padding:clamp(14px,6.5vh,80px) clamp(12px,7.5vw,115px);
+  font-size:clamp(10.5px,1.45vw,16px);line-height:1.45;overflow:hidden;
+  letter-spacing:.01em;animation:msgIn .18s steps(2) both}
 #bsod.flick{animation:bsodFlick .5s steps(4) infinite}
-@keyframes bsodFlick{0%{filter:none}30%{filter:invert(.12) hue-rotate(12deg)}60%{filter:contrast(1.4)}100%{filter:none}}
+@keyframes bsodFlick{0%{filter:none}30%{filter:brightness(1.3)}
+  60%{filter:contrast(1.5) brightness(.92)}100%{filter:none}}
 #bsodText{margin:0;white-space:pre-wrap;word-break:break-word}
-#bsod .stop{color:#ffff66}
-#bsod .red{color:#ff8080}
 #dissolve{position:absolute;inset:0;width:100%;height:100%;z-index:89;pointer-events:none}
 
 /* ---------- «безопасный» выход (честный) ---------- */
@@ -300,6 +300,9 @@ body.glitching .glitch::after{opacity:.85;color:#1cf0ff;clip-path:inset(62% 0 8%
 /* Хроматическая аберрация на всём тексте */
 body.chroma #page,body.chroma #gate,body.chroma #msg,body.chroma #endscreen{
   text-shadow:-2px 0 rgba(255,0,60,.6),2px 0 rgba(0,240,255,.5)}
+/* …и на самом лице скримера: цветная «бахрома» по альфе холста */
+body.chroma #screamCanvas{filter:drop-shadow(5px 0 0 rgba(255,0,50,.5))
+  drop-shadow(-5px 0 0 rgba(0,240,255,.45))}
 /* Инверсия / hue-rotate применяются по слоям (фильтр на предке сломал бы fixed) */
 #world.inverting > *{filter:invert(1) contrast(1.15)}
 #world.huing > *{filter:hue-rotate(170deg) saturate(2.2)}
@@ -634,6 +637,7 @@ function clearAllTimers() { state.timers.forEach(clearTimeout); state.timers = [
 const sfx = (function () {
   let ctx = null, master = null, comp = null;
   let droneGain = null, droneWS = null, droneLevel = 0.32, revIn = null;
+  let ambGain = null, revAmb = null;       // шина амбиента: глушится мгновенно
   let noiseBuf = null, ok = false;
   let driveAmt = 8;                       // «искажённость» гула (растёт с петлями)
 
@@ -736,8 +740,13 @@ const sfx = (function () {
     noiseBuf = makeNoise(2);
     const conv = ctx.createConvolver();
     conv.buffer = makeIR(2.2);
-    revIn = ctx.createGain(); revIn.gain.value = 1;
+    revIn = ctx.createGain(); revIn.gain.value = 1;      // общая реверб-шина
     revIn.connect(conv); conv.connect(master);
+    // ШИНА АМБИЕНТА: весь фон (гул, шёпот, стуки, скрипы, их реверб-хвосты)
+    // идёт через неё. silence() обнуляет её почти мгновенно — перед скримером
+    // остаётся АБСОЛЮТНАЯ тишина, а крик входит резким burst'ом в master.
+    ambGain = ctx.createGain(); ambGain.gain.value = 1; ambGain.connect(master);
+    revAmb = ctx.createGain(); revAmb.gain.value = 1; revAmb.connect(revIn);
 
     startDrone();
     ok = true;
@@ -770,7 +779,7 @@ const sfx = (function () {
     lfo2.connect(lfo2g); lfo2g.connect(droneGain.gain);
 
     o1.connect(lp); o2.connect(lp); o3.connect(o3g); o3g.connect(lp);
-    lp.connect(ws); ws.connect(droneGain); droneGain.connect(master);
+    lp.connect(ws); ws.connect(droneGain); droneGain.connect(ambGain);
     [o1, o2, o3, lfo1, lfo2].forEach(o => o.start());
     droneGain.gain.setTargetAtTime(droneLevel, ctx.currentTime, 2.5);
   }
@@ -783,20 +792,38 @@ const sfx = (function () {
     driveAmt = k;
     if (droneWS) droneWS.curve = makeCurve(k);   // перестроить кривую на лету
   }
-  /** Внезапная тишина перед скримером / восстановление */
+  /** Внезапная тишина перед скримером: гул, шёпот и хвосты реверба
+      обнуляются почти мгновенно — остаётся абсолютная тишина */
   function silence(dur) {
-    if (!ok || state.muted || !droneGain) return;
-    droneGain.gain.cancelScheduledValues(ctx.currentTime);
-    droneGain.gain.setTargetAtTime(0.0001, ctx.currentTime, (dur || 0.8) / 3);
+    if (!ok || state.muted) return;
+    const t = ctx.currentTime;
+    [ambGain, revAmb, droneGain].forEach(n => {
+      if (!n) return;
+      n.gain.cancelScheduledValues(t);
+      n.gain.setTargetAtTime(0.0001, t, 0.04);   // полная тишина ~за 0.15 с
+    });
   }
   function restoreDrone() {
-    if (!ok || state.muted || !droneGain) return;
-    droneGain.gain.cancelScheduledValues(ctx.currentTime);
-    droneGain.gain.setTargetAtTime(droneLevel, ctx.currentTime, 1.2);
+    if (!ok || state.muted) return;
+    const t = ctx.currentTime;
+    if (ambGain) {
+      ambGain.gain.cancelScheduledValues(t);
+      ambGain.gain.setTargetAtTime(1, t, 0.5);
+    }
+    if (revAmb) {
+      revAmb.gain.cancelScheduledValues(t);
+      revAmb.gain.setTargetAtTime(1, t, 0.5);
+    }
+    if (droneGain) {
+      droneGain.gain.cancelScheduledValues(t);
+      droneGain.gain.setTargetAtTime(droneLevel, t, 1.0);
+    }
   }
 
-  /* --- одиночный низкочастотный удар (суб) --- */
-  function thump(t, f0, dur, vol) {
+  /* --- одиночный низкочастотный удар (суб).
+         bus: master — слышен даже в тишине (сердцебиение скримера №3);
+              ambGain — часть амбиента (стук в дверь) --- */
+  function thump(t, f0, dur, vol, bus) {
     const o = ctx.createOscillator(); o.type = 'sine';
     o.frequency.setValueAtTime(f0, t);
     o.frequency.exponentialRampToValueAtTime(Math.max(20, f0 * 0.45), t + dur);
@@ -804,7 +831,7 @@ const sfx = (function () {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(master);
+    o.connect(g); g.connect(bus || master);
     o.start(t); o.stop(t + dur + 0.05);
   }
 
@@ -840,9 +867,9 @@ const sfx = (function () {
       const pn = ctx.createStereoPanner(); pn.pan.value = pan;
       g.connect(pn); out = pn;
     }
-    out.connect(master);
+    out.connect(ambGain);
     const send = ctx.createGain(); send.gain.value = 0.5;
-    out.connect(send); send.connect(revIn);
+    out.connect(send); send.connect(revAmb);
     src.start(t); am.start(t); src.stop(t + dur + 0.15); am.stop(t + dur + 0.15);
   }
 
@@ -863,8 +890,8 @@ const sfx = (function () {
     const am = ctx.createOscillator(); am.frequency.value = rand(9, 16);
     const amg = ctx.createGain(); amg.gain.value = 0.04;
     am.connect(amg); amg.connect(g.gain);
-    o.connect(bp); bp.connect(g); g.connect(master);
-    const send = ctx.createGain(); send.gain.value = 0.6; g.connect(send); send.connect(revIn);
+    o.connect(bp); bp.connect(g); g.connect(ambGain);
+    const send = ctx.createGain(); send.gain.value = 0.6; g.connect(send); send.connect(revAmb);
     o.start(t); am.start(t); o.stop(t + dur + 0.1); am.stop(t + dur + 0.1);
   }
   function knock(n) {
@@ -873,12 +900,12 @@ const sfx = (function () {
     const t0 = ctx.currentTime;
     for (let i = 0; i < n; i++) {
       const t = t0 + i * rand(0.28, 0.42);
-      thump(t, rand(75, 95), 0.14, 0.8);
+      thump(t, rand(75, 95), 0.14, 0.8, ambGain);
       const src = ctx.createBufferSource(); src.buffer = noiseBuf;
       const bp = ctx.createBiquadFilter(); bp.type = 'lowpass'; bp.frequency.value = 900;
       const g = ctx.createGain();
       g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
-      src.connect(bp); bp.connect(g); g.connect(master);
+      src.connect(bp); bp.connect(g); g.connect(ambGain);
       src.start(t, rand(0, 1)); src.stop(t + 0.15);
     }
   }
@@ -889,7 +916,7 @@ const sfx = (function () {
     const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1800;
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
-    src.connect(hp); hp.connect(g); g.connect(master);
+    src.connect(hp); hp.connect(g); g.connect(ambGain);
     src.start(t, rand(0, 1)); src.stop(t + 0.12);
   }
   function glitch() {
@@ -903,7 +930,7 @@ const sfx = (function () {
       g.gain.setValueAtTime(0.0001, tt);
       g.gain.exponentialRampToValueAtTime(rand(0.05, 0.14), tt + 0.005);
       g.gain.exponentialRampToValueAtTime(0.0001, tt + rand(0.04, 0.1));
-      o.connect(g); g.connect(master);
+      o.connect(g); g.connect(ambGain);
       o.start(tt); o.stop(tt + 0.14);
     }
     crack();
@@ -915,7 +942,7 @@ const sfx = (function () {
     const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3000;
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
-    src.connect(hp); hp.connect(g); g.connect(master);
+    src.connect(hp); hp.connect(g); g.connect(ambGain);
     src.start(t, rand(0, 1)); src.stop(t + 0.06);
   }
 
@@ -1611,90 +1638,193 @@ function showPopup() {
 function drawFace(g, W, H, p) {
   g.clearRect(0, 0, W, H);
   g.save();
+  const T = p.time || 0;
   g.translate(W / 2 + (p.ox || 0), H / 2 + (p.oy || 0));
+  if (p.rot) g.rotate(p.rot);                 // крен головы на рывке
   const base = Math.min(W, H);
   const s = p.scale * (base / 620);
   g.scale(s, s);
   g.globalAlpha = p.alpha == null ? 1 : p.alpha;
-  const T = p.time || 0;
-
-  /* — силуэт: вытянутый овал с «плавающим», дышащим контуром — */
-  g.beginPath();
-  for (let a = 0; a <= Math.PI * 2 + 0.001; a += 0.06) {
-    const wob = Math.sin(a * 5 + T * 3) * 7 + Math.sin(a * 11 - T * 2.2) * 5 +
-                Math.sin(a * 17 + T * 1.4) * 3;
-    const rx = 146 + wob * 1.1, ry = 230 + wob * 1.5;
-    const x = Math.cos(a) * rx * (1 + 0.12 * Math.sin(a + 0.6));
-    const y = Math.sin(a) * ry;
-    if (a === 0) g.moveTo(x, y); else g.lineTo(x, y);
-  }
-  g.closePath();
-  const grd = g.createRadialGradient(-42, -92, 12, 0, 24, 300);
-  grd.addColorStop(0, '#e9e4d6');
-  grd.addColorStop(0.42, '#b5ae9e');
-  grd.addColorStop(0.76, '#57524a');
-  grd.addColorStop(1, '#0b0a09');
-  g.fillStyle = grd;
-  g.fill();
-
-  /* — глаза: чёрные провалы, асимметричные — */
-  g.fillStyle = '#000';
-  g.beginPath();
-  g.ellipse(-62, -58, 44, 58 + Math.sin(T * 8) * 3, -0.12, 0, Math.PI * 2);
-  g.fill();
-  g.beginPath();
-  g.ellipse(56, -50, 51, 65 + Math.cos(T * 6.5) * 3, 0.1, 0, Math.PI * 2);
-  g.fill();
-  // тусклые красные искорки-зрачки
-  const gl = 0.3 + 0.35 * Math.sin(T * 2.1);
-  g.fillStyle = 'rgba(170,12,12,' + gl + ')';
-  g.beginPath(); g.arc(-58, -46, 7, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.arc(61, -38, 6, 0, Math.PI * 2); g.fill();
-
-  /* — нос: тёмная щель — */
-  g.strokeStyle = 'rgba(0,0,0,.75)'; g.lineWidth = 9; g.lineCap = 'round';
-  g.beginPath(); g.moveTo(4, -4); g.quadraticCurveTo(-14, 44, 6, 66); g.stroke();
-
-  /* — искажённая улыбка с рваными зубами — */
   const sm = p.smile == null ? 0.7 : p.smile;
-  const mw = 130 + sm * 48;
-  g.beginPath();
-  g.moveTo(-mw, 96);
-  g.quadraticCurveTo(-mw * 0.4, 102 + 92 * sm, 0, 106 + 112 * sm);
-  g.quadraticCurveTo(mw * 0.45, 102 + 88 * sm, mw, 88);
-  g.quadraticCurveTo(mw * 0.5, 74 + 42 * sm, 0, 80 + 56 * sm);
-  g.quadraticCurveTo(-mw * 0.5, 78 + 46 * sm, -mw, 96);
-  g.closePath();
-  g.fillStyle = '#050403';
-  g.fill();
-  // зубы вдоль верхней губы
-  g.fillStyle = '#d0c8b5';
-  const teeth = 9;
-  for (let i = 0; i < teeth; i++) {
-    const tt = i / (teeth - 1);
-    const tx = -mw * 0.92 + tt * mw * 1.84;
-    const ty = 84 + Math.sin(tt * Math.PI) * (52 * sm + 14) + (i % 2 ? 3 : -2);
-    const tw = 10 + (i % 3) * 3;
-    const th = 15 + Math.sin(tt * 9 + T * 4) * 7 + (i % 2 ? 6 : 0);
-    g.beginPath();
-    g.moveTo(tx - tw / 2, ty);
-    g.lineTo(tx + tw / 2, ty);
-    g.lineTo(tx + (i % 2 ? 4 : -3), ty + th);
-    g.closePath();
-    g.fill();
-  }
 
-  /* — трещины / морщины — */
-  g.strokeStyle = 'rgba(18,14,10,.5)'; g.lineWidth = 3;
-  for (let i = 0; i < 5; i++) {
-    const a0 = -2.4 + i * 0.35;
+  /* — тёмный ореол: лицо выходит из темноты, а не «наклеено» на неё — */
+  const halo = g.createRadialGradient(0, 10, 90, 0, 20, 430);
+  halo.addColorStop(0, 'rgba(0,0,0,0.9)');
+  halo.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = halo;
+  g.beginPath(); g.arc(0, 20, 430, 0, Math.PI * 2); g.fill();
+
+  /* — череп: узкий лоб, скулы, заострённая челюсть, дышащий контур — */
+  g.beginPath();
+  const N = 72;
+  for (let i = 0; i <= N; i++) {
+    const a = i / N * Math.PI * 2;
+    const wob = Math.sin(a * 5 + T * 2.6) * 4.5 + Math.sin(a * 9 - T * 1.9) * 3.2 +
+                Math.sin(a * 15 + T * 1.2) * 1.8;
+    let rx = 140, ry = 208;
+    const sy = Math.sin(a);                   // -1 макушка … +1 подбородок
+    if (sy > 0) rx *= (1 - 0.36 * sy);        // челюсть сужается книзу
+    else rx *= (1 + 0.05 * sy);               // виски чуть уже
+    if (sy < -0.55) rx *= 0.9;                // макушка
+    const x = Math.cos(a) * (rx + wob);
+    const y = sy * (ry + wob * 1.3);
+    if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+  }
+  g.closePath();
+  /* грязная освещённая кожа с резким затемнением к краям — не «бумага» */
+  const skin = g.createRadialGradient(-38, -78, 16, 0, 6, 300);
+  skin.addColorStop(0, '#c4bcab');
+  skin.addColorStop(0.32, '#8f877a');
+  skin.addColorStop(0.62, '#4d473e');
+  skin.addColorStop(0.86, '#211e1a');
+  skin.addColorStop(1, '#060505');
+  g.fillStyle = skin;
+  g.fill();
+  g.strokeStyle = 'rgba(195,188,172,0.16)';   // тонкий rim-light по контуру
+  g.lineWidth = 2.5; g.stroke();
+
+  /* — всё «грязное» рисуем только внутри силуэта — */
+  g.save();
+  g.clip();
+
+  /* впалые щеки */
+  let ch = g.createRadialGradient(-96, 52, 6, -96, 52, 96);
+  ch.addColorStop(0, 'rgba(4,3,3,0.88)'); ch.addColorStop(1, 'rgba(4,3,3,0)');
+  g.fillStyle = ch; g.fillRect(-230, -50, 220, 240);
+  ch = g.createRadialGradient(102, 44, 6, 102, 44, 100);
+  ch.addColorStop(0, 'rgba(4,3,3,0.84)'); ch.addColorStop(1, 'rgba(4,3,3,0)');
+  g.fillStyle = ch; g.fillRect(10, -60, 240, 250);
+  /* тень лба */
+  let sh = g.createLinearGradient(0, -215, 0, -55);
+  sh.addColorStop(0, 'rgba(0,0,0,0.8)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = sh; g.fillRect(-220, -240, 440, 200);
+
+  /* — трещины и красные прожилки ПОД чертами лица (глаза/рот их перекроют) — */
+  g.strokeStyle = 'rgba(8,6,5,0.62)'; g.lineWidth = 3.4;
+  for (let i = 0; i < 6; i++) {
+    const a0 = -2.55 + i * 0.33;
     g.beginPath();
-    g.moveTo(Math.cos(a0) * 90, Math.sin(a0) * 140 - 60);
-    g.quadraticCurveTo(Math.cos(a0) * 130 + Math.sin(T + i) * 8,
-                       Math.sin(a0) * 180 - 40,
-                       Math.cos(a0) * 152, Math.sin(a0) * 224 - 30);
+    g.moveTo(Math.cos(a0) * 78, Math.sin(a0) * 118 - 68);
+    g.quadraticCurveTo(Math.cos(a0) * 124 + Math.sin(T + i) * 7,
+                       Math.sin(a0) * 158 - 48,
+                       Math.cos(a0) * 146, Math.sin(a0) * 198 - 38);
     g.stroke();
   }
+  g.strokeStyle = 'rgba(126,16,16,0.38)'; g.lineWidth = 1.7;
+  for (let i = 0; i < 5; i++) {
+    const bx = Math.sin(i * 8.7) * 90, by = -40 + Math.cos(i * 5.3) * 60;
+    g.beginPath();
+    g.moveTo(bx, by);
+    g.quadraticCurveTo(bx + Math.sin(T * 2 + i) * 14 + 18, by + 26, bx + 34, by + 52);
+    g.stroke();
+  }
+
+  /* — ГЛАЗА: неровные провалы-глазницы, мокрый блик, глубокий зрачок — */
+  function socket(cx, cy, rx, ry, rot, seed) {
+    g.save();
+    g.translate(cx, cy); g.rotate(rot);
+    const dark = g.createRadialGradient(0, 0, rx * 0.3, 0, 0, rx * 2.2);
+    dark.addColorStop(0, 'rgba(0,0,0,0.95)'); dark.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = dark;
+    g.beginPath(); g.arc(0, 0, rx * 2.2, 0, Math.PI * 2); g.fill();
+    g.beginPath();
+    const M = 44;
+    for (let i = 0; i <= M; i++) {
+      const a = i / M * Math.PI * 2;
+      const w2 = Math.sin(a * 5 + seed) * 0.07 + Math.sin(a * 11 + seed * 2.1) * 0.04;
+      const x = Math.cos(a) * rx * (1 + w2);
+      const y = Math.sin(a) * ry * (1 + w2 * 1.25);
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.closePath();
+    g.fillStyle = '#000';
+    g.fill();
+    /* мокрый блик сверху — «живой» глаз в пустоте */
+    g.fillStyle = 'rgba(215,210,196,0.11)';
+    g.beginPath();
+    g.ellipse(-rx * 0.24, -ry * 0.4, rx * 0.24, ry * 0.11, -0.45, 0, Math.PI * 2);
+    g.fill();
+    /* глубоко сидящий зрачок: маленький, не по центру, тёмно-красный */
+    const gl = 0.16 + 0.24 * Math.sin(T * 2.1 + seed);
+    g.fillStyle = 'rgba(110,7,7,' + gl + ')';
+    g.beginPath();
+    g.arc(rx * 0.12, ry * 0.2, Math.min(rx, ry) * 0.12, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+  }
+  socket(-64, -54, 46, 56, -0.15, 1.3);
+  socket(58, -48, 52, 62, 0.11, 4.7);
+
+  /* — нос: тёмные ноздри-щели вместо серой линии — */
+  g.fillStyle = 'rgba(0,0,0,0.82)';
+  g.beginPath(); g.ellipse(-15, 48, 8, 15, 0.55, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(15, 50, 7, 14, -0.45, 0, Math.PI * 2); g.fill();
+  const nsh = g.createRadialGradient(0, 74, 4, 0, 74, 62);
+  nsh.addColorStop(0, 'rgba(0,0,0,0.5)'); nsh.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = nsh; g.fillRect(-80, 20, 160, 140);
+
+  /* — РОТ: разорванная улыбка «до ушей», чёрная пустота — */
+  const mw = 92 + sm * 26;                     // углы уходят к краю лица
+  const my = 76;
+  const gap = 22 + sm * 52;                    // «полуоткрытость»
+  g.beginPath();
+  g.moveTo(-mw, my - 8);
+  g.bezierCurveTo(-mw * 0.55, my - 18, -mw * 0.2, my - 12, 0, my - 14);
+  g.bezierCurveTo(mw * 0.3, my - 16, mw * 0.65, my - 20, mw, my - 12);
+  g.bezierCurveTo(mw * 0.6, my + gap * 0.7, mw * 0.25, my + gap, 0, my + gap);
+  g.bezierCurveTo(-mw * 0.3, my + gap * 0.95, -mw * 0.65, my + gap * 0.6, -mw, my - 8);
+  g.closePath();
+  g.fillStyle = '#020202';
+  g.fill();
+  g.strokeStyle = 'rgba(74,52,46,0.6)'; g.lineWidth = 5; g.stroke();
+
+  /* зубы: верхний ряд вниз, нижний вверх; неровные, с провалом-дыркой */
+  function teethRow(dir, count) {
+    for (let i = 0; i < count; i++) {
+      if (dir > 0 && i === 3) continue;        // выпавший зуб
+      const tt = i / (count - 1);
+      const tx = -mw * 0.9 + tt * mw * 1.8;
+      const arc = Math.sin(tt * Math.PI);
+      const ty = dir > 0
+        ? my - 12 + arc * 6                    // корень под верхней губой
+        : my + gap * (0.68 + 0.3 * arc);       // нижний ряд провисает в центре
+      const tw = 12 + ((i * 7) % 3) * 4;
+      const th = (10 + ((i * 5) % 4) * 6 + Math.sin(T * 3 + i) * 2) * (0.5 + arc * 0.6);
+      g.beginPath();
+      g.moveTo(tx - tw / 2, ty);
+      g.lineTo(tx + tw / 2, ty);
+      g.lineTo(tx + ((i % 2) ? 5 : -4), ty + dir * th);
+      g.closePath();
+      const tooth = g.createLinearGradient(tx, ty, tx, ty + dir * th);
+      tooth.addColorStop(0, '#454037');        // у корня темнее
+      tooth.addColorStop(0.35, '#b9b29d');
+      tooth.addColorStop(1, '#ded7c1');        // край — светлее
+      g.fillStyle = tooth;
+      g.fill();
+    }
+  }
+  teethRow(+1, 12);
+  teethRow(-1, 8);
+
+  /* зерно кожи: шум «ползёт» кадр за кадром — кожа живёт */
+  const frame = Math.floor(T * 12);
+  for (let i = 0; i < 380; i++) {
+    const hx = (Math.sin(i * 127.1 + frame * 311.7) * 43758.5453) % 1;
+    const hy = (Math.sin(i * 311.7 + frame * 127.1) * 24634.6345) % 1;
+    const nx = (hx < 0 ? hx + 1 : hx) * 440 - 220;
+    const ny = (hy < 0 ? hy + 1 : hy) * 500 - 250;
+    g.fillStyle = i % 3 ? 'rgba(0,0,0,0.18)' : 'rgba(225,220,205,0.06)';
+    g.fillRect(nx, ny, 2, 2);
+  }
+  g.restore();                                 // снять клип
+
+  /* — виньетка поверх лица: края тонут в темноте — */
+  const vig = g.createRadialGradient(0, -20, 130, 0, 0, 350);
+  vig.addColorStop(0, 'rgba(0,0,0,0)');
+  vig.addColorStop(0.68, 'rgba(0,0,0,0.22)');
+  vig.addColorStop(1, 'rgba(0,0,0,0.92)');
+  g.fillStyle = vig;
+  g.fillRect(-280, -300, 560, 600);
   g.restore();
 }
 
@@ -1832,8 +1962,10 @@ async function requestBSOD() {
 }
 async function playScreamer(n) {
   lockScroll(true);
-  sfx.silence(0.9);                            // внезапная тишина — антиципация
-  await sleep(rand(750, 1250));
+  // гул, шёпот и реверб-хвосты обнуляются мгновенно → полная тишина;
+  // звук появится ТОЛЬКО резким burst'ом вместе со скримером
+  sfx.silence(0.9);
+  await sleep(rand(900, 1400));                // ни звука в паузе
   if (n === 1) await screamOne();
   else if (n === 2) await screamTwo();
   else await screamThree();
@@ -1855,18 +1987,20 @@ async function screamOne() {
     const e = easeOut(t);
     drawFace(g, cv.width, cv.height, {
       time: performance.now() / 1000,
-      scale: lerp(0.5, 2.4, e),
+      scale: lerp(0.45, 1.8, e),               // масштаб: лицо ЦЕЛИКОМ в кадре
       alpha: Math.min(1, t * 4),
       smile: lerp(0.3, 1, e),
+      rot: Math.sin(t * 40) * 0.03 * (1 - e),
       ox: Math.sin(t * 42) * 12 * (1 - t),
       oy: Math.cos(t * 35) * 9 * (1 - t)
     });
   });
-  await anim(850, t => {                        // удержание с дрожью
+  await anim(850, t => {                        // удержание с дрожью и креном
     drawFace(g, cv.width, cv.height, {
       time: performance.now() / 1000,
-      scale: 2.4 + Math.sin(t * 26) * 0.07,
+      scale: 1.8 + Math.sin(t * 26) * 0.06,
       alpha: 1, smile: 1,
+      rot: Math.sin(t * 31) * 0.028,
       ox: Math.sin(t * 55) * 7, oy: Math.cos(t * 47) * 5
     });
   });
@@ -1891,6 +2025,7 @@ async function screamTwo() {
   }, 2300);
   await waitForClickOr(rand(2400, 3000));       // 2–3 секунды покоя
   es.classList.add('hidden');
+  await sleep(450);                             // АБСОЛЮТНАЯ тишина перед рывком
   // — второй, более БЛИЗКИЙ и тихий скример с шёпотом —
   const sc = $('#screamer');
   const g = resizeScreamCanvas();
@@ -1903,20 +2038,20 @@ async function screamTwo() {
     const e = easeOut(t);
     drawFace(g, cv.width, cv.height, {
       time: performance.now() / 1000,
-      scale: lerp(1.5, 4.6, e),
+      scale: lerp(2.0, 4.2, e),
       alpha: Math.min(1, t * 5),
       smile: 1,
-      ox: -cv.width * 0.10 * e,
-      oy: -cv.height * 0.05 * e
+      ox: -cv.width * 0.04 * e,
+      oy: -cv.height * 0.54 * e          // кадр внутри: глаза-провалы + огромная пасть
     });
   });
   await anim(750, t => {
     drawFace(g, cv.width, cv.height, {
       time: performance.now() / 1000,
-      scale: 4.6 + Math.sin(t * 30) * 0.1,
+      scale: 4.2 + Math.sin(t * 30) * 0.1,
       alpha: 1, smile: 1,
-      ox: -cv.width * 0.10 + Math.sin(t * 60) * 8,
-      oy: -cv.height * 0.05 + Math.cos(t * 52) * 6
+      ox: -cv.width * 0.04 + Math.sin(t * 60) * 8,
+      oy: -cv.height * 0.54 + Math.cos(t * 52) * 6
     });
   });
   sc.classList.add('out');
@@ -1938,7 +2073,7 @@ async function screamThree() {
   await anim(4300, t => {
     drawFace(g, cv.width, cv.height, {
       time: performance.now() / 1000,
-      scale: (0.85 + 0.33 * t) * (1 + 0.025 * Math.sin(t * 4 * Math.PI * 2)),
+      scale: (1.15 + 0.35 * t) * (1 + 0.025 * Math.sin(t * 4 * Math.PI * 2)),
       alpha: Math.pow(t, 1.6) * 0.92,
       smile: lerp(0.15, 0.7, t),
       ox: Math.sin(t * 2.4) * 10, oy: Math.cos(t * 1.7) * 8
@@ -1954,8 +2089,9 @@ async function screamThree() {
     const e = easeIn(t);
     drawFace(g, cv.width, cv.height, {
       time: performance.now() / 1000,
-      scale: lerp(1.18, 5.4, e),
+      scale: lerp(1.5, 5.4, e),
       alpha: 0.95, smile: 1,
+      rot: Math.sin(t * 34) * 0.07 * e,        // голова «валится» на рывке
       ox: lerp(0, -cv.width * 0.05, e),
       oy: lerp(0, cv.height * 0.10, e)
     });
@@ -1975,28 +2111,69 @@ async function runBSOD() {
   sfx.bsodHum();
   const bs = $('#bsod'), pre = $('#bsodText');
   bs.classList.remove('hidden');
-  const lines = [
-    'ВАША ОПЕРАЦИОННАЯ СИСТЕМА ПРЕРВАНА.',
+  // — как в настоящем Windows: описание проблемы, шаги, код остановки —
+  const part1 = [
+    'Произошла ошибка, из-за чего система была вынуждена прекратить работу.',
     '',
-    'Если это первый раз, перезагрузите компьютер.',
-    'Если это повторяется — не перезагружайте.',
+    'Если это первый раз, вы видите этот экран, перезагрузите компьютер.',
+    '',
+    'Если этот экран появляется снова, выполните следующие действия:',
+    '',
+    'Шаг 1:',
+    'Проверьте, установлены ли обновления для драйверов и оборудования.',
+    'Обратитесь к производителю оборудования за помощью в этом вопросе.',
+    '',
+    'Шаг 2:',
+    'Проверьте, все ли драйверы правильно установлены и удалите драйверы,',
+    'вызывающие проблему.',
+    '',
+    'Шаг 3:',
+    'Используйте "Диспетчер устройств" и обратите внимание на устройства',
+    'с ошибками.',
+    '',
+    'Шаг 4:',
+    'Выполните восстановление системы.',
+    '',
+    'Код остановки: 0x00000050',
+    'Аргументы: 0x8871AFD3 0x00000002 0x00000000 0x00000013',
+    '',
+    'Собираются сведения о проблеме...',
+    'Завершение сбора сведений о проблеме: 0%'
+  ];
+  pre.textContent = '';
+  for (const line of part1) {
+    pre.textContent += line + '\n';
+    await sleep(REDUCE ? 8 : rand(26, 78));
+  }
+  // — проценты набираются вживую, как в настоящем Windows —
+  for (let n = 4; n <= 100; n += n < 72 ? 7 : 3) {
+    pre.textContent = pre.textContent.replace(
+      /Завершение сбора сведений о проблеме: \d+%/,
+      'Завершение сбора сведений о проблеме: ' + Math.min(100, n) + '%');
+    await sleep(REDUCE ? 5 : 34);
+  }
+  pre.textContent = pre.textContent.replace(
+    /Завершение сбора сведений о проблеме: \d+%/,
+    'Завершение сбора сведений о проблеме: 100%');
+  // — память, STOP-код и «личные» ошибки архива —
+  const part2 = [
+    'Физическая память, всего:       131072 МБ',
+    'Физическая память, доступно:    0 МБ',
+    'Физическая память, недоступна:  131072 МБ',
     '',
     '*** STOP: 0x00000050 (0x8871AFD3, 0x00000002, 0x00000000, 0x00000013)',
     '',
-    'Собирается дамп физической памяти...',
-    'Завершение дампа: 34% ... 68% ... 100%',
-    'Физическая память: 131072 КБ',
+    'Техническая информация:',
+    '*** STOP: 0x00000050 (0x8871AFD3, 0x00000002, 0x00000000, 0x00000013)',
     '',
+    'Дамп физической памяти собран: 100%',
     'Ошибка: НЕДОСТАТОЧНО ПАМЯТИ ДЛЯ ОПИСАНИЯ ВАС.',
     'Ошибка: процесс user.exe не завершится — его уже нет.',
-    '',
-    'Техническая информация:',
-    '*** 0x13 — ВЫХОД НЕ ПРЕДУСМОТРЕН АРХИТЕКТУРОЙ'
+    'Перезагрузка отменена: система ждёт, пока вы перестанете читать.'
   ];
-  pre.textContent = '';
-  for (const line of lines) {
+  for (const line of part2) {
     pre.textContent += line + '\n';
-    await sleep(REDUCE ? 8 : rand(40, 105));
+    await sleep(REDUCE ? 8 : rand(26, 78));
   }
   await sleep(650);
   pre.textContent += '\n...мы не можем тебя выгрузить.\n';
@@ -2033,7 +2210,7 @@ async function pixelDissolve() {
       const idx = order[i], cx = (idx % cols) * cell, cy = Math.floor(idx / cols) * cell;
       const frontier = i > n - 70;
       if (frontier && Math.random() < 0.35)
-        g.fillStyle = pick(['#0d1f9e', '#ffffff', '#000000', '#ff4040', '#7f7fff']);
+        g.fillStyle = pick(['#0000a8', '#ffffff', '#000000', '#ff4040', '#5b5bff']);
       else
         g.fillStyle = Math.random() < 0.9 ? '#000000' : '#050510';
       g.fillRect(cx, cy, cell, cell);
@@ -2459,7 +2636,7 @@ function init() {
 init();
 
 /* Отладочная ручка: позволяет проверять сценарий из консоли (необязательно) */
-window.__ARCHIVE13__ = { state, sfx, triggerFrom, requestBSOD, escalateTo, showError };
+window.__ARCHIVE13__ = { state, sfx, triggerFrom, requestBSOD, escalateTo, showError, drawFace };
 
 })();
 </script>
