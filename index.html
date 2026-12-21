@@ -1,0 +1,2527 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="АРХИВ-13 — архив закрытого форума дома 41. Не закрывайте эту страницу.">
+<title>АРХИВ-13</title>
+<!-- Процедурная иконка: data-URI, без внешних файлов -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Cellipse cx='16' cy='16' rx='12' ry='7' fill='%23c9c4b6'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23a5121b'/%3E%3C/svg%3E">
+<style>
+/* ==========================================================================
+   АРХИВ-13 — единый файл. Вся графика: CSS / Canvas / SVG. Внешних ресурсов нет.
+   Палитра: почти чёрный, грязно-белый, кроваво-красный акцент.
+   ========================================================================== */
+:root{
+  --bg:#06060a;
+  --ink:#c9c4b6;         /* грязно-белый */
+  --dim:#6a6558;
+  --faint:#3d3a33;
+  --red:#a5121b;         /* кроваво-красный */
+  --red-hi:#ff2b2b;
+  --mono:"Courier New",Courier,ui-monospace,monospace;
+  --serif:Georgia,"Times New Roman",serif;
+  --vig:.5;              /* сила виньетки (меняется фазами) */
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;background:#000;overflow:hidden}
+body{font-family:var(--mono);color:var(--ink);font-size:16px;line-height:1.55;
+     -webkit-font-smoothing:antialiased}
+/* Пользовательский курсор: включается только на точных указателях (мышь) */
+body.fine,body.fine *{cursor:none !important}
+button{font:inherit;color:inherit}
+.hidden{display:none !important}
+::selection{background:var(--red);color:#000}
+
+/* ---------- мир: единый контейнер всех слоёв (трансформации = тряска всего) ---------- */
+#world{position:fixed;inset:0;overflow:hidden;background:
+  radial-gradient(130% 95% at 50% 38%, #0c0c11 0%, #060608 55%, #000 100%);}
+#world svg.defs{position:absolute;width:0;height:0;overflow:hidden}
+
+/* ---------- глаза в темноте (Canvas, за контентом) ---------- */
+#eyes{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;opacity:.85}
+
+/* ---------- страница-контент (внутренний скролл) ---------- */
+#page{position:absolute;inset:0;z-index:10;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:transparent;
+  scroll-behavior:smooth}
+#page.locked{overflow:hidden;touch-action:none}
+.page-in{max-width:860px;margin:0 auto;padding:26px 20px 90px}
+
+/* ---------- шапка / навигация ---------- */
+#top{border-bottom:1px solid var(--faint);padding-bottom:14px;margin-bottom:14px}
+.logo{font-family:var(--serif);font-size:clamp(30px,7vw,58px);letter-spacing:.18em;
+  color:#ddd8ca;text-shadow:0 0 22px rgba(200,200,180,.12);line-height:1}
+.sub{color:var(--dim);font-size:12px;letter-spacing:.24em;margin-top:8px;text-transform:uppercase}
+.status{color:var(--red);font-size:12px;letter-spacing:.14em;margin-top:10px;
+  border:1px solid rgba(165,18,27,.4);display:inline-block;padding:4px 9px;background:rgba(165,18,27,.06)}
+#nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 26px;
+  border-bottom:1px dashed var(--faint);padding-bottom:14px}
+#nav a{color:var(--dim);text-decoration:none;font-size:13px;letter-spacing:.16em;
+  text-transform:uppercase;padding:8px 10px;border:1px solid transparent;min-height:36px;display:inline-flex;align-items:center}
+#nav a:hover,#nav a:focus-visible{color:#efeadd;border-color:var(--faint);background:rgba(255,255,255,.03)}
+#nav .spacer{flex:1}
+
+/* ---------- кнопки ---------- */
+.btn{appearance:none;background:#0c0c0e;color:var(--ink);border:1px solid #3a372f;
+  padding:11px 20px;min-height:44px;letter-spacing:.16em;text-transform:uppercase;
+  font-size:13px;cursor:pointer;position:relative;user-select:none;
+  transition:background .18s,color .18s,border-color .18s,transform .1s}
+.btn:hover,.btn:focus-visible{background:#14140f;color:#fff;border-color:var(--red);outline:none}
+.btn:active{transform:translateY(1px)}
+.btn.primary{border-color:#6d6a5c;background:#101013;color:#efeadd}
+.btn.danger{border-color:#5a1414;color:#d9b0b0;background:#120808}
+.btn.danger:hover{background:#1d0a0a;color:#fff;border-color:var(--red-hi)}
+.btn.big{padding:16px 30px;font-size:15px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.btn .delayed{color:var(--red)}
+
+/* ---------- текстовый контент ---------- */
+h2{font-family:var(--serif);font-size:clamp(20px,4vw,30px);letter-spacing:.22em;
+  color:#e4dfd0;margin:38px 0 14px;text-transform:uppercase;position:relative;
+  padding-bottom:8px;border-bottom:1px solid var(--faint)}
+h2::after{content:"";position:absolute;left:0;bottom:-1px;width:38%;height:1px;background:var(--red)}
+h3{font-size:14px;letter-spacing:.18em;color:#b7b1a0;margin:0;text-transform:uppercase}
+p{margin:10px 0;color:#b6b1a1}
+.dim{color:var(--dim)}
+.tiny{font-size:11px;color:var(--faint);letter-spacing:.12em}
+b{color:#e8e3d3;font-weight:700}
+mark{background:rgba(165,18,27,.25);color:#ffd9d9;padding:0 3px}
+section{margin-bottom:34px}
+
+/* ---------- дневник: раскрывающиеся записи ---------- */
+.entry{border:1px solid var(--faint);margin:10px 0;background:rgba(255,255,255,.015)}
+.entry-h{display:flex;justify-content:space-between;gap:10px;align-items:center;
+  padding:13px 14px;cursor:pointer;user-select:none;min-height:44px}
+.entry-h:hover{background:rgba(255,255,255,.04)}
+.entry-h .mark{color:var(--red);font-size:16px;transition:transform .2s}
+.entry.open .entry-h .mark{transform:rotate(45deg)}
+.entry-b{display:none;padding:0 14px 14px;border-top:1px dashed var(--faint)}
+.entry.open .entry-b{display:block;animation:reveal .45s steps(7) both}
+.entry-b p{font-size:14.5px}
+@keyframes reveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+
+/* ---------- системный лог ---------- */
+.log{border:1px solid var(--faint);background:#040405;padding:14px;overflow-x:auto;
+  font-size:12.5px;line-height:1.9;color:#8d887a;white-space:pre;letter-spacing:.03em}
+.log .e{color:#c06a6a}
+.log .w{color:#c9a75c}
+.log .x{color:var(--red-hi)}
+.log .q{color:#5f7dc9}
+
+/* ---------- соглашение ---------- */
+.deal{border:1px solid rgba(165,18,27,.45);background:linear-gradient(180deg,rgba(165,18,27,.05),rgba(0,0,0,0));
+  padding:16px;font-size:13.5px;color:#a9a494}
+.deal ol{padding-left:20px;margin:8px 0}
+.deal li{margin:7px 0}
+.check{display:flex;gap:10px;align-items:center;margin:16px 0 12px;font-size:13px;color:#b7b1a0;
+  min-height:44px;cursor:pointer;user-select:none}
+.check input{width:20px;height:20px;accent-color:var(--red);cursor:pointer;flex:none}
+.check input:disabled{cursor:wait}
+
+/* ---------- гостевая ---------- */
+#guestList{list-style:none;padding:0;margin:12px 0;min-height:30px}
+#guestList li{border-left:2px solid var(--red);padding:8px 12px;margin:8px 0;
+  background:rgba(255,255,255,.02);font-size:14px;color:#a9a494;animation:reveal .4s steps(6) both}
+#guestForm{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#guestInput{flex:1;min-width:200px;background:#040405;border:1px solid var(--faint);
+  color:var(--ink);padding:12px 14px;font-family:var(--mono);font-size:14px;min-height:44px;letter-spacing:.05em}
+#guestInput:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 1px rgba(165,18,27,.35)}
+#guestInput::placeholder{color:#4a463d}
+
+/* ---------- подвал ---------- */
+footer{border-top:1px solid var(--faint);margin-top:44px;padding-top:22px;text-align:center}
+#pad{height:34vh} /* запас внизу — чтобы «конец страницы» был достижим */
+
+/* ---------- FX-слой: зерно, сканлайны, виньетка (поверх всего) ---------- */
+#grain{position:absolute;inset:0;width:100%;height:100%;z-index:91;pointer-events:none;
+  mix-blend-mode:screen;opacity:.55;image-rendering:pixelated}
+#scan{position:absolute;inset:0;z-index:92;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.32) 2px 3px);
+  animation:scanJit 5s steps(9) infinite}
+@keyframes scanJit{0%{background-position:0 0}50%{background-position:0 7px}100%{background-position:0 0}}
+#vig{position:absolute;inset:0;z-index:93;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 38%,rgba(0,0,0,var(--vig)) 88%,rgba(0,0,0,calc(var(--vig) + .25)) 100%)}
+#pixels{position:absolute;inset:0;width:100%;height:100%;z-index:94;pointer-events:none}
+#flash{position:absolute;inset:0;z-index:95;pointer-events:none;background:#fff;opacity:0}
+#flash.on{animation:flashAnim .5s steps(5) forwards}
+@keyframes flashAnim{0%{opacity:1}35%{opacity:.55}60%{opacity:.85}100%{opacity:0}}
+#hiddenMsgs{position:absolute;inset:0;z-index:45;pointer-events:none;overflow:hidden}
+.hm{position:absolute;font-size:13px;letter-spacing:.3em;color:rgba(200,195,180,.5);
+  animation:hmFade 1.7s steps(8) forwards;white-space:nowrap;text-transform:uppercase}
+@keyframes hmFade{0%{opacity:0}15%{opacity:.75}70%{opacity:.45}100%{opacity:0}}
+.hline{position:absolute;left:0;right:0;top:42%;text-align:center;font-size:clamp(15px,3.4vw,26px);
+  letter-spacing:.5em;color:rgba(220,215,200,.34);text-transform:uppercase;
+  animation:hlineFade .8s steps(5) forwards;text-shadow:0 0 18px rgba(255,255,255,.12)}
+@keyframes hlineFade{0%{opacity:0}25%{opacity:1}75%{opacity:.7}100%{opacity:0}}
+
+/* ---------- пользовательский курсор, «глаз»-след, призрак ---------- */
+#cursor{position:absolute;left:0;top:0;width:20px;height:20px;z-index:80;pointer-events:none;
+  border:1px solid rgba(240,235,220,.9);border-radius:50%;display:none;will-change:transform;
+  mix-blend-mode:difference;transition:width .12s,height .12s,margin .12s}
+body.fine #cursor{display:block}
+#cursor::before,#cursor::after{content:"";position:absolute;background:rgba(240,235,220,.95)}
+#cursor::before{left:50%;top:-7px;width:1px;height:calc(100% + 14px);transform:translateX(-.5px)}
+#cursor::after{top:50%;left:-7px;height:1px;width:calc(100% + 14px);transform:translateY(-.5px)}
+#cursor.hot{width:34px;height:34px;border-color:var(--red-hi)}
+#cursorEye{position:absolute;left:0;top:0;width:78px;height:46px;z-index:79;pointer-events:none;
+  display:none;will-change:transform;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 45%,rgba(226,222,208,.10),rgba(226,222,208,.02) 65%,transparent 75%);
+  border:1px solid rgba(226,222,208,.10)}
+body.fine #cursorEye{display:block}
+#cursorEye .pupil{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;
+  border-radius:50%;background:#07070a;box-shadow:inset 0 0 0 2px rgba(200,195,180,.55),0 0 8px rgba(0,0,0,.8)}
+#cursorEye .pupil::after{content:"";position:absolute;right:2px;top:2px;width:3px;height:3px;
+  background:rgba(255,60,60,.8);border-radius:50%}
+#ghostCursor{position:absolute;left:0;top:0;width:26px;height:26px;z-index:81;pointer-events:none;
+  display:none;will-change:transform;border-radius:50%;border:1.5px solid rgba(255,60,60,.85);
+  box-shadow:0 0 16px rgba(165,18,27,.6);mix-blend-mode:screen}
+#ghostCursor::before,#ghostCursor::after{content:"";position:absolute;background:rgba(255,80,80,.9)}
+#ghostCursor::before{left:50%;top:-6px;width:1px;height:calc(100% + 12px)}
+#ghostCursor::after{top:50%;left:-6px;height:1px;width:calc(100% + 12px)}
+#ghostCursor.show{display:block;animation:ghostIn .3s steps(3) both}
+@keyframes ghostIn{from{opacity:0}to{opacity:1}}
+#ghostCursor.pulse{animation:ghostPulse .28s steps(3) 2}
+@keyframes ghostPulse{0%{transform:translate(calc(var(--gx,0px) - 13px),calc(var(--gy,0px) - 13px)) scale(1)}
+  50%{transform:translate(calc(var(--gx,0px) - 13px),calc(var(--gy,0px) - 13px)) scale(.55);border-color:#fff}
+  100%{transform:translate(calc(var(--gx,0px) - 13px),calc(var(--gy,0px) - 13px)) scale(1)}}
+
+/* ---------- HUD: звук ---------- */
+#hud{position:absolute;top:10px;right:10px;z-index:66;display:flex;gap:8px;align-items:center}
+.hud-btn{background:rgba(5,5,6,.82);border:1px solid var(--faint);color:var(--dim);
+  font-size:11px;letter-spacing:.14em;padding:9px 12px;min-height:38px;cursor:pointer;
+  text-transform:uppercase;user-select:none}
+.hud-btn:hover{border-color:var(--red);color:#e8e3d3}
+.hud-btn.off{color:var(--red);border-color:rgba(165,18,27,.6)}
+#loudNote{font-size:10px;letter-spacing:.1em;color:#57534a;background:rgba(5,5,6,.7);
+  border:1px dotted var(--faint);padding:6px 8px;text-transform:uppercase}
+@media (max-width:560px){#loudNote{display:none}}
+
+/* ---------- фейковые системные ошибки ---------- */
+#errLayer{position:absolute;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+.err{position:absolute;width:min(340px,86vw);background:#0a0a0b;border:1px solid var(--red);
+  box-shadow:0 0 0 1px #000,0 18px 50px rgba(0,0,0,.85);pointer-events:auto;
+  animation:errIn .22s steps(4) both}
+@keyframes errIn{from{clip-path:inset(0 0 100% 0);opacity:.2}to{clip-path:inset(0 0 0 0);opacity:1}}
+.err.out{animation:errOut .3s steps(4) both}
+@keyframes errOut{to{clip-path:inset(100% 0 0 0);opacity:0}}
+.err-h{display:flex;justify-content:space-between;align-items:center;gap:8px;
+  background:var(--red);color:#0a0000;font-size:11px;letter-spacing:.18em;
+  padding:7px 9px;text-transform:uppercase;font-weight:700}
+.err-h .x{background:#1a0000;color:#ffd7d7;border:1px solid rgba(0,0,0,.5);
+  width:26px;height:26px;line-height:1;cursor:pointer;font-size:13px;flex:none}
+.err-h .x:hover{background:#000}
+.err-b{padding:13px 14px;font-size:13.5px;line-height:1.65;color:#d7b9b9;letter-spacing:.05em}
+.err-b .code{display:block;margin-top:9px;color:#6a5c5c;font-size:11px}
+.err.nod{animation:nodShake .3s steps(3) 1}
+@keyframes nodShake{0%{transform:translateX(0)}25%{transform:translateX(-7px)}
+  50%{transform:translateX(6px)}75%{transform:translateX(-4px)}100%{transform:translateX(0)}}
+
+/* ---------- попап-бюллетень (кнопка «Закрыть» убегает) ---------- */
+#popup{position:absolute;inset:0;z-index:62;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.55);padding:16px}
+.pop-card{width:min(430px,94vw);background:#0a0a0b;border:1px solid #454137;
+  box-shadow:0 24px 70px rgba(0,0,0,.9);position:relative;animation:errIn .3s steps(5) both}
+.pop-t{background:#17170f;border-bottom:1px solid #454137;color:#b7b1a0;font-size:11px;
+  letter-spacing:.24em;padding:9px 12px;text-transform:uppercase}
+.pop-b{padding:18px 16px 64px;font-size:14px;color:#a9a494;position:relative}
+.pop-b p{margin:6px 0 14px}
+#btnPopClose{position:fixed;left:40%;top:60%;z-index:5}
+
+/* ---------- экран входа (тёмная комната) ---------- */
+#gate{position:absolute;inset:0;z-index:64;background:#020203;display:flex;
+  align-items:center;justify-content:center;padding:20px;text-align:center;overflow:hidden}
+#room{position:absolute;inset:0;width:100%;height:100%}
+.gate-in{position:relative;z-index:1;max-width:680px;width:100%}
+.gate-top{font-size:10.5px;letter-spacing:.34em;color:#4d4a41;text-transform:uppercase;margin-bottom:26px}
+#gateTitle{font-family:var(--serif);font-weight:400;font-size:clamp(23px,5.4vw,52px);
+  letter-spacing:.1em;color:#e6e1d2;margin:0 0 22px;line-height:1.25;
+  text-shadow:0 0 30px rgba(230,225,210,.14);animation:blinkSlow 3.6s steps(1) infinite}
+@keyframes blinkSlow{0%,46%{opacity:1}47%,53%{opacity:.12}54%,100%{opacity:1}}
+.warn{font-size:12.5px;letter-spacing:.1em;color:#b98a5c;border:1px dashed #6b4c2e;
+  background:rgba(120,70,20,.08);padding:12px 14px;display:inline-block;max-width:520px;margin:0 auto}
+.warn b{color:#e0a765}
+.gate-btns{display:flex;gap:14px;justify-content:center;margin-top:30px;flex-wrap:wrap;position:relative;min-height:56px}
+#btnFlee{position:relative}
+.gate-hint{margin-top:22px;font-size:11px;letter-spacing:.2em;color:#4d4a41;text-transform:uppercase}
+
+/* ---------- центрированное сообщение (паузы, «ты в порядке?») ---------- */
+#msg{position:absolute;inset:0;z-index:76;background:rgba(0,0,0,.94);display:flex;
+  align-items:center;justify-content:center;text-align:center;padding:26px}
+#msgText{font-size:clamp(15px,3.6vw,24px);letter-spacing:.24em;color:#cfc9ba;
+  text-transform:uppercase;line-height:2;animation:msgIn .5s steps(6) both;max-width:760px}
+@keyframes msgIn{from{clip-path:inset(0 0 100% 0);opacity:0}to{clip-path:inset(0 0 0 0);opacity:1}}
+
+/* ---------- ложная развязка: «Вы выжили» ---------- */
+#endscreen{position:absolute;inset:0;z-index:78;background:#040405;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;
+  animation:msgIn .8s steps(8) both}
+.win-t{font-family:var(--serif);font-size:clamp(30px,8vw,74px);letter-spacing:.3em;
+  color:#ddd8c9;text-shadow:0 0 40px rgba(255,255,255,.16);margin:0}
+.win-s{margin-top:16px;font-size:clamp(11px,2.4vw,15px);letter-spacing:.6em;color:#6d685c;text-transform:uppercase}
+.win-y{margin-top:44px;font-size:12px;letter-spacing:.2em;color:#4a463d}
+.win-quit{margin-top:34px}
+
+/* ---------- СКРИМЕР ---------- */
+#screamer{position:absolute;inset:0;z-index:82;background:#000;overflow:hidden}
+#screamCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#screamer.out{animation:scrOut .4s steps(5) both}
+@keyframes scrOut{to{opacity:0}}
+
+/* ---------- BSOD ---------- */
+#bsod{position:absolute;inset:0;z-index:88;background:#0d1f9e;color:#e8e8e8;
+  font-family:var(--mono);padding:clamp(20px,6vh,70px) clamp(16px,6vw,80px);
+  font-size:clamp(12px,2.4vw,17px);line-height:1.75;overflow:hidden;
+  animation:msgIn .25s steps(3) both}
+#bsod.flick{animation:bsodFlick .5s steps(4) infinite}
+@keyframes bsodFlick{0%{filter:none}30%{filter:invert(.12) hue-rotate(12deg)}60%{filter:contrast(1.4)}100%{filter:none}}
+#bsodText{margin:0;white-space:pre-wrap;word-break:break-word}
+#bsod .stop{color:#ffff66}
+#bsod .red{color:#ff8080}
+#dissolve{position:absolute;inset:0;width:100%;height:100%;z-index:89;pointer-events:none}
+
+/* ---------- «безопасный» выход (честный) ---------- */
+#safeExit{position:absolute;inset:0;z-index:77;background:#010101;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px}
+#safeExit .big-t{font-family:var(--serif);font-size:clamp(24px,6vw,44px);letter-spacing:.3em;color:#8d887a}
+#safeExit .tiny{color:#3f3c35}
+
+/* ---------- глитч: RGB-расщепление, инверсия, искажение ---------- */
+.glitch{position:relative;display:inline-block}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;left:0;top:0;width:100%;
+  overflow:hidden;pointer-events:none;opacity:0}
+body.glitching .glitch::before{opacity:.85;color:#ff1c1c;clip-path:inset(12% 0 58% 0);
+  transform:translate(-3px,-1px);animation:glA .18s steps(2) infinite;mix-blend-mode:screen}
+body.glitching .glitch::after{opacity:.85;color:#1cf0ff;clip-path:inset(62% 0 8% 0);
+  transform:translate(3px,1px);animation:glB .21s steps(2) infinite;mix-blend-mode:screen}
+@keyframes glA{0%{transform:translate(-3px,-1px)}50%{transform:translate(-7px,1px)}100%{transform:translate(-2px,0)}}
+@keyframes glB{0%{transform:translate(3px,1px)}50%{transform:translate(8px,-2px)}100%{transform:translate(2px,0)}}
+/* Хроматическая аберрация на всём тексте */
+body.chroma #page,body.chroma #gate,body.chroma #msg,body.chroma #endscreen{
+  text-shadow:-2px 0 rgba(255,0,60,.6),2px 0 rgba(0,240,255,.5)}
+/* Инверсия / hue-rotate применяются по слоям (фильтр на предке сломал бы fixed) */
+#world.inverting > *{filter:invert(1) contrast(1.15)}
+#world.huing > *{filter:hue-rotate(170deg) saturate(2.2)}
+/* SVG-«рябь» (feTurbulence + feDisplacementMap) — только десктоп, короткими толчками */
+#world.warp #page{filter:url(#fWarp)}
+/* Петля: сайт «грязнеет» с каждой попыткой */
+body.looped #page{filter:contrast(1.08) saturate(1.25)}
+body.looped{--vig:.62}
+/* Короткий blur+contrast на глитч-толчках (после .looped — перекрывает его) */
+body.glitching #page{filter:contrast(1.2) blur(.5px)}
+
+/* ---------- тряска экрана ---------- */
+#world.shaking > *{animation:shakeS .3s steps(2) infinite}
+#world.shakingHard > *{animation:shakeH .11s steps(2) infinite}
+@keyframes shakeS{0%{transform:translate(-3px,2px)}33%{transform:translate(3px,-2px)}
+  66%{transform:translate(-2px,-3px)}100%{transform:translate(2px,2px)}}
+@keyframes shakeH{0%{transform:translate(-11px,7px) rotate(.35deg)}
+  25%{transform:translate(10px,-8px) rotate(-.3deg)}50%{transform:translate(-8px,-6px) rotate(.25deg)}
+  75%{transform:translate(9px,7px) rotate(-.25deg)}100%{transform:translate(-6px,4px) rotate(.2deg)}}
+#screamer.shakeH{animation:shakeH .09s steps(2) infinite}
+
+/* ---------- мобильная адаптация ---------- */
+@media (max-width:640px){
+  body{font-size:15px}
+  .page-in{padding:18px 14px 80px}
+  #nav{gap:4px}
+  #nav a{padding:8px 7px;font-size:11.5px;letter-spacing:.1em}
+  #nav .spacer{display:none}
+  #nav .btn{width:100%;margin-top:6px}
+  .log{font-size:11px;line-height:1.8}
+  .gate-btns{flex-direction:column;align-items:stretch}
+  .gate-btns .btn{width:100%}
+  #hud{top:auto;bottom:10px;right:10px}
+  .err{width:92vw}
+}
+@media (max-height:520px){
+  #gateTitle{font-size:clamp(19px,6vh,30px);margin-bottom:12px}
+  .warn{font-size:11px;padding:8px 10px}
+  .gate-btns{margin-top:16px}
+}
+/* Бережное отношение к «уменьшенной анимации»: зерно реже, авто-глитчи глушим */
+@media (prefers-reduced-motion:reduce){
+  #scan{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="world">
+
+  <!-- SVG-фильтр «ряби» (используется глитчами) -->
+  <svg class="defs" aria-hidden="true">
+    <filter id="fWarp" x="-25%" y="-25%" width="150%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.015 0.35" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+
+  <!-- глаза, следящие за курсором (Canvas) -->
+  <canvas id="eyes" aria-hidden="true"></canvas>
+
+  <!-- ==================== КОНТЕНТ «ЗАБРОШЕННОГО САЙТА» ==================== -->
+  <div id="page">
+    <div class="page-in">
+
+      <header id="top">
+        <div class="logo glitch" data-text="АРХИВ-13">АРХИВ-13</div>
+        <div class="sub">закрытый форум · дом 41 · доступ по приглашению</div>
+        <div class="status" id="sysStatus">СОСТОЯНИЕ: АРХИВ ЗАКРЫТ С 13.03.2013</div>
+      </header>
+
+      <nav id="nav">
+        <a href="#diary" data-mut>Дневник</a>
+        <a href="#logs" data-mut>Логи</a>
+        <a href="#deal" data-mut>Соглашение</a>
+        <a href="#guest" data-mut>Гостевая</a>
+        <span class="spacer"></span>
+        <button class="btn danger" id="btnExit">Выйти</button>
+      </nav>
+
+      <main>
+        <section id="intro">
+          <p data-mut>Вы попали в <b>АРХИВ-13</b> — зеркало форума дома №41, закрытого
+          <mark>13 марта 2013</mark> года. Здесь хранятся записи жильцов, логи сервера
+          и последние сообщения диспетчера.</p>
+          <p data-mut>Больше ничего. Совсем ничего. Кроме того, что продолжает писать само.</p>
+          <p class="dim" data-mut>Если вы читаете это — доступ всё ещё открыт. Он всегда открыт.</p>
+        </section>
+
+        <section id="diary">
+          <h2 class="glitch" data-text="Дневник">Дневник</h2>
+
+          <article class="entry">
+            <div class="entry-h"><h3>13.03.2013 — Перенос</h3><span class="mark">+</span></div>
+            <div class="entry-b">
+              <p>Перенесли сервер в подвал, к щитку. Ночью он продолжает писать сам:
+              в логах появляются строки, которых никто не вводил.</p>
+              <p>Диспетчер говорит — наводка от проводки. <b>Проводка не умеет печатать.</b></p>
+            </div>
+          </article>
+
+          <article class="entry">
+            <div class="entry-h"><h3>17.03.2013 — Ответ</h3><span class="mark">+</span></div>
+            <div class="entry-b">
+              <p>Я оставил запись в гостевой и ушёл. Утром чужой почерк дописал:
+              «МЫ ВИДИМ ТЕБЯ, КОГДА ТЫ ЧИТАЕШЬ».</p>
+              <p>Почерк совпадает с моим. <b>Дословно.</b></p>
+            </div>
+          </article>
+
+          <article class="entry">
+            <div class="entry-h"><h3>02.04.2013 — Наблюдение</h3><span class="mark">+</span></div>
+            <div class="entry-b">
+              <p>Кто-то сидит в темноте за монитором и ждёт, пока я отвернусь.</p>
+              <p>Проверил отражение в стекле — <b>в отражении я отвернулся раньше, чем я.</b></p>
+            </div>
+          </article>
+
+          <article class="entry">
+            <div class="entry-h"><h3>?? — запись повреждена</h3><span class="mark">+</span></div>
+            <div class="entry-b">
+              <p>…не закрывайте эту страницу. не закрывайте.</p>
+              <p>не закрывайте не закрывайте не закрывайте</p>
+              <p class="dim">если ты дочитал до этого места — не оборачивайся. за тобой уже прочитали.</p>
+            </div>
+          </article>
+        </section>
+
+        <section id="logs">
+          <h2 class="glitch" data-text="Системный лог">Системный лог</h2>
+          <div class="log" id="logBox">[13.03.2013 02:13:04] <span class="w">SYS</span>  : монтирование тома /podval .... ОТКАЗ
+[13.03.2013 02:13:09] <span class="w">NET</span>  : попытка подключения №47 — узел молчит
+[13.03.2013 02:14:40] <span class="e">ERR</span>  : источник наблюдения: ЭКРАН (пользователь)
+[13.03.2013 02:15:00] <span class="w">WARN</span> : строка повреждена: «<span class="x">ОНО ЗА ТОБОЙ</span>»
+[13.03.2013 02:15:59] <span class="e">USER</span> : сессия активна, хотя пользователь ушёл
+[13.03.2013 02:16:66] <span class="q">???</span>  : он снова здесь
+[13.03.2013 02:17:13] <span class="w">SYS</span>  : попытка выхода №__ — <span class="x">не предусмотрена</span></div>
+        </section>
+
+        <section id="deal">
+          <h2 class="glitch" data-text="Соглашение">Соглашение</h2>
+          <div class="deal">
+            <p class="dim" style="margin-top:0">Пользовательское соглашение архива. Версия 13 от 13.03.2013.</p>
+            <ol>
+              <li><b>Наблюдение.</b> Вы соглашаетесь на постоянное наблюдение за экраном,
+              курсором и вашим вниманием. Наблюдение не прерывается, даже если вы отводите взгляд.</li>
+              <li><b>Отказ.</b> Отказ невозможен: он уже был подписан вами — <span class="dim">в прошлый раз</span>.</li>
+              <li><b>Данные.</b> Архив хранит не данные, а привычки: куда вы смотрите,
+              чего вы избегаете и сколько секунд держите курсор над кнопкой «Выйти».</li>
+              <li><b>Выход.</b> Кнопка выхода является частью настоящего соглашения.</li>
+            </ol>
+            <label class="check"><input type="checkbox" id="chkAgree" disabled>
+              <span id="chkLabel">Я прочитал и принимаю условия (отметка недоступна… пока)</span></label>
+            <button class="btn" id="btnAgree" disabled>Принять</button>
+          </div>
+        </section>
+
+        <section id="guest">
+          <h2 class="glitch" data-text="Гостевая книга">Гостевая книга</h2>
+          <p class="dim">Будьте первым. Или не будьте — здесь уже кто-то есть.</p>
+          <ul id="guestList"></ul>
+          <form id="guestForm" autocomplete="off">
+            <input id="guestInput" maxlength="90" placeholder="оставить запись…" aria-label="Запись в гостевую">
+            <button class="btn" type="submit">Отправить</button>
+          </form>
+        </section>
+      </main>
+
+      <footer>
+        <p class="tiny">сделано из шума и пикселей · не содержит внешних ресурсов · работает офлайн</p>
+        <button class="btn danger big" id="btnExit2">Выйти из архива</button>
+        <p class="tiny" id="footNote" style="margin-top:16px">архив не закрывается. он только притворяется.</p>
+      </footer>
+
+      <div id="pad"></div><!-- запас внизу: триггер «конец страницы» -->
+    </div>
+  </div>
+
+  <!-- ==================== FX ==================== -->
+  <canvas id="grain" aria-hidden="true"></canvas>
+  <div id="scan" aria-hidden="true"></div>
+  <div id="vig" aria-hidden="true"></div>
+  <canvas id="pixels" aria-hidden="true"></canvas>
+  <div id="flash" aria-hidden="true"></div>
+  <div id="hiddenMsgs" aria-hidden="true"></div>
+
+  <!-- курсор / «глаз» / призрак -->
+  <div id="cursor" aria-hidden="true"></div>
+  <div id="cursorEye" aria-hidden="true"><div class="pupil"></div></div>
+  <div id="ghostCursor" aria-hidden="true"></div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div id="loudNote">⚠ громкие звуки</div>
+    <button class="hud-btn" id="btnSound" aria-pressed="true">Звук: вкл</button>
+  </div>
+
+  <!-- слой фейковых ошибок -->
+  <div id="errLayer" aria-live="polite"></div>
+
+  <!-- попап-бюллетень -->
+  <div id="popup" class="hidden">
+    <div class="pop-card">
+      <div class="pop-t">Бюллетень архива · входящее</div>
+      <div class="pop-b">
+        <p>Подпишитесь, чтобы получать новые записи. Они уже пишутся — <b>для вас</b>.</p>
+        <p class="dim" style="font-size:12px">отписка не предусмотрена архитектурой.</p>
+        <div class="row" style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" id="btnSub">Подписаться</button>
+          <button class="btn" id="btnPopClose">Закрыть</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ЭКРАН ВХОДА ==================== -->
+  <div id="gate">
+    <canvas id="room" aria-hidden="true"></canvas>
+    <div class="gate-in">
+      <div class="gate-top">Архив-13 · дом 41 · сервер отключён 13.03.2013</div>
+      <h1 id="gateTitle" class="glitch" data-text="Ты уверен, что хочешь войти?">Ты уверен, что хочешь войти?</h1>
+      <p class="warn" id="gateWarn"><b>⚠ ВНИМАНИЕ:</b> вспышки света, резкие громкие звуки,
+        скримеры и мерцание. Рекомендуется средняя громкость. Если ты не готов — не нажимай.</p>
+      <div class="gate-btns">
+        <button class="btn primary" id="btnEnter">Войти</button>
+        <button class="btn" id="btnFlee">Уйти</button>
+      </div>
+      <div class="gate-hint" id="gateHint">звук включится после нажатия · esc не поможет</div>
+    </div>
+  </div>
+
+  <!-- центрированное сообщение -->
+  <div id="msg" class="hidden"><div id="msgText"></div></div>
+
+  <!-- ложная развязка -->
+  <div id="endscreen" class="hidden">
+    <h1 class="win-t glitch" data-text="ВЫ ВЫЖИЛИ">ВЫ ВЫЖИЛИ</h1>
+    <div class="win-s">Спасибо за игру</div>
+    <div class="win-y" id="winTiny">архив благодарит вас за наблюдение…</div>
+    <div class="win-quit"><button class="btn" id="btnWinContinue">Продолжить</button></div>
+  </div>
+
+  <!-- скример -->
+  <div id="screamer" class="hidden"><canvas id="screamCanvas"></canvas></div>
+
+  <!-- фейковый BSOD -->
+  <div id="bsod" class="hidden"><pre id="bsodText"></pre></div>
+  <canvas id="dissolve" class="hidden" aria-hidden="true"></canvas>
+
+  <!-- честный «безопасный» выход -->
+  <div id="safeExit" class="hidden">
+    <div class="big-t">Сайт закрыт.</div>
+    <div class="tiny">ты можешь закрыть эту вкладку. правда можешь.</div>
+    <button class="btn" id="btnBackFromSafe">…вернуться</button>
+  </div>
+
+</div><!-- /#world -->
+<script>
+/* ==========================================================================
+   АРХИВ-13 — вся логика. Vanilla JS, без библиотек.
+   Разделы:
+     1. Утилиты и состояние
+     2. ЗВУК (Web Audio API + запасной WAV-режим)
+     3. Графика: зерно, глаза, комнатa, курсор, пиксели
+     4. Глитчи, мутации текста, фейковые ошибки, попапы
+     5. Фазы эскалации, скримеры, BSOD, петля, триггеры
+   ========================================================================== */
+'use strict';
+(function () {
+
+/* ======================== 1. УТИЛИТЫ И СОСТОЯНИЕ ======================== */
+const $  = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+const rand  = (a, b) => a + Math.random() * (b - a);
+const randi = (a, b) => Math.floor(rand(a, b + 1));
+const pick  = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp  = (a, b, t) => a + (b - a) * t;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const later = (fn, ms) => setTimeout(fn, ms);
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const easeIn  = t => t * t * t;
+
+/** Анимация кадр-в-кадр: anim(мс, t => {...}) → Promise */
+function anim(dur, cb) {
+  return new Promise(res => {
+    const t0 = performance.now();
+    (function step(ts) {
+      const t = Math.min(1, (ts - t0) / dur);
+      try { cb(t); } catch (e) { /* не роняем кадр */ }
+      if (t < 1) requestAnimationFrame(step); else res();
+    })(performance.now());
+  });
+}
+/** Устройство и окружение */
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE   = matchMedia('(pointer: fine)').matches;
+const MOBILE = matchMedia('(max-width: 700px)').matches || matchMedia('(pointer: coarse)').matches;
+const DPR_CAP = MOBILE ? 1.5 : 2;               // ограничение devicePixelRatio
+const DPR = Math.min(window.devicePixelRatio || 1, DPR_CAP);
+
+/** Глобальное состояние сайта */
+const state = {
+  phase: 0,          // 0 — ворота, 1 — ложное спокойствие, 2 — паранойя, 3 — скримеры, 4 — финал
+  entered: false,
+  busy: false,       // идёт скример / BSOD — новые триггеры игнорируются
+  loop: 0,           // количество «петель» (после BSOD)
+  muted: false,
+  lastInput: performance.now(),
+  idleNoticed: false,   // фаза 1: «ты ещё там?» уже показывалось
+  interactions: 0,      // счётчик действий пользователя
+  phase2At: 0,
+  screamers: { s1: false, s2: false, s3: false },
+  bottomArmed: true,    // триггер «конец страницы»
+  wordArmed: true,      // триггер «определённое слово»
+  tabLeft: false,
+  closeAttempt: false,  // was beforeunload
+  ghostDone: false,
+  popupShown: false,
+  agreeGhosted: false,
+  timers: []            // все отложенные задачи — сбрасываются при петле
+};
+
+/** Планировщик с централизованной отменой (нужно для петли) */
+function laterS(fn, ms) { const id = setTimeout(fn, ms); state.timers.push(id); return id; }
+function clearAllTimers() { state.timers.forEach(clearTimeout); state.timers = []; }
+
+/* ======================== 2. ЗВУК ======================== */
+/* Движок: осцилляторы, шумовые буферы, фильтры, дисторшн (waveshaper),
+   реверберация (своя impulse-response), панорамирование.
+   Если AudioContext недоступен — запасной режим: WAV в памяти через <audio>.
+   Если звук выключен — всё молчит, сайт работает полностью без аудио. */
+const sfx = (function () {
+  let ctx = null, master = null, comp = null;
+  let droneGain = null, droneWS = null, droneLevel = 0.32, revIn = null;
+  let noiseBuf = null, ok = false;
+  let driveAmt = 8;                       // «искажённость» гула (растёт с петлями)
+
+  /* --- вспомогательные построения --- */
+  function makeNoise(sec) {
+    const b = ctx.createBuffer(1, ctx.sampleRate * sec, ctx.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return b;
+  }
+  function makeIR(sec) {                    // импульс для реверба (затухающий шум)
+    const len = Math.floor(ctx.sampleRate * sec);
+    const b = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = b.getChannelData(ch);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+    }
+    return b;
+  }
+  function makeCurve(k) {                   // кривая дисторшена (мягкий клиппер)
+    const n = 1024, c = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const x = i * 2 / n - 1;
+      c[i] = (1 + k) * x / (1 + k * Math.abs(x));
+    }
+    return c;
+  }
+
+  /* --- запасной режим: короткие WAV генерируются в памяти --- */
+  const fb = (function () {
+    const cache = {};
+    function wav(samples) {                 // Float32 → 16-бит PCM WAV
+      const sr = 22050, n = samples.length, data = n * 2;
+      const buf = new ArrayBuffer(44 + data), v = new DataView(buf);
+      const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+      w(0, 'RIFF'); v.setUint32(4, 36 + data, true); w(8, 'WAVEfmt ');
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true);
+      v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+      w(36, 'data'); v.setUint32(40, data, true);
+      for (let i = 0; i < n; i++) {
+        const s = clamp(samples[i], -1, 1);
+        v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      }
+      return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+    }
+    function build(type) {
+      const sr = 22050;
+      let dur = 0.4, fill;
+      if (type === 'scream') {
+        dur = 1.4; fill = (i, t) => {
+          const env = Math.exp(-t * 3.2);
+          const saw = ((t * (200 + 1000 * Math.min(1, t * 6))) % 1) * 2 - 1;
+          return env * (0.55 * saw + 0.45 * (Math.random() * 2 - 1));
+        };
+      } else if (type === 'thump') {
+        dur = 0.22; fill = (i, t) => Math.sin(2 * Math.PI * 58 * t) * Math.exp(-t * 22);
+      } else if (type === 'glitch') {
+        dur = 0.16; fill = (i, t) => (Math.random() * 2 - 1) * Math.exp(-t * 30) *
+          (Math.random() < 0.5 ? 1 : -1);
+      } else if (type === 'whisper') {
+        dur = 1.1; fill = (i, t) => {
+          const env = Math.sin(Math.PI * Math.min(1, t / 1.1));
+          return (Math.random() * 2 - 1) * env * (0.5 + 0.5 * Math.sin(t * 40));
+        };
+      } else {                               // click
+        dur = 0.07; fill = (i, t) => (Math.random() * 2 - 1) * Math.exp(-t * 90);
+      }
+      const n = Math.floor(sr * dur), out = new Float32Array(n);
+      for (let i = 0; i < n; i++) out[i] = fill(i, i / sr) * 0.8;
+      return wav(out);
+    }
+    return {
+      play(type) {
+        if (state.muted) return;
+        try {
+          if (!cache[type]) cache[type] = build(type);
+          const a = new Audio(cache[type]);
+          a.volume = type === 'scream' ? 0.9 : 0.6;
+          a.play().catch(() => {});
+        } catch (e) { /* полный молч — не страшно */ }
+      }
+    };
+  })();
+
+  /** Инициализация — вызывается ТОЛЬКО по жесту пользователя (политика автоплея) */
+  function init() {
+    if (ok) { resume(); return true; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;                    // фоллбэк на WAV ниже
+    try { ctx = new AC(); } catch (e) { return false; }
+
+    master = ctx.createGain();
+    master.gain.value = state.muted ? 0 : 0.85;
+    comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.ratio.value = 8;
+    comp.attack.value = 0.003; comp.release.value = 0.25;
+    master.connect(comp); comp.connect(ctx.destination);
+
+    noiseBuf = makeNoise(2);
+    const conv = ctx.createConvolver();
+    conv.buffer = makeIR(2.2);
+    revIn = ctx.createGain(); revIn.gain.value = 1;
+    revIn.connect(conv); conv.connect(master);
+
+    startDrone();
+    ok = true;
+    resume();
+    return true;
+  }
+  function resume() { if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {}); }
+  function alive() { return ok && !state.muted; }   // можно ли сейчас звучать
+
+  /* --- фоновый гул: 40–60 Гц + медленный LFO --- */
+  function startDrone() {
+    droneGain = ctx.createGain(); droneGain.gain.value = 0.0001;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 150; lp.Q.value = 0.7;
+    const ws = ctx.createWaveShaper(); ws.curve = makeCurve(driveAmt); ws.oversample = '2x';
+    droneWS = ws;
+
+    const o1 = ctx.createOscillator(); o1.type = 'sine'; o1.frequency.value = 41;
+    const o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = 57.5;
+    const o3 = ctx.createOscillator(); o3.type = 'triangle'; o3.frequency.value = 29;
+    const o3g = ctx.createGain(); o3g.gain.value = 0.55;
+
+    // LFO по частоте фильтра («дыхание» гула)
+    const lfo1 = ctx.createOscillator(); lfo1.type = 'sine'; lfo1.frequency.value = 0.06;
+    const lfo1g = ctx.createGain(); lfo1g.gain.value = 45;
+    lfo1.connect(lfo1g); lfo1g.connect(lp.frequency);
+    // LFO по громкости
+    const lfo2 = ctx.createOscillator(); lfo2.type = 'sine'; lfo2.frequency.value = 0.11;
+    const lfo2g = ctx.createGain(); lfo2g.gain.value = 0.10;
+    lfo2.connect(lfo2g); lfo2g.connect(droneGain.gain);
+
+    o1.connect(lp); o2.connect(lp); o3.connect(o3g); o3g.connect(lp);
+    lp.connect(ws); ws.connect(droneGain); droneGain.connect(master);
+    [o1, o2, o3, lfo1, lfo2].forEach(o => o.start());
+    droneGain.gain.setTargetAtTime(droneLevel, ctx.currentTime, 2.5);
+  }
+  function setDrone(level) {
+    droneLevel = level;
+    if (droneGain && !state.muted)
+      droneGain.gain.setTargetAtTime(level, ctx.currentTime, 1.5);
+  }
+  function setDrive(k) {                      // дисторшн гула растёт с петлями
+    driveAmt = k;
+    if (droneWS) droneWS.curve = makeCurve(k);   // перестроить кривую на лету
+  }
+  /** Внезапная тишина перед скримером / восстановление */
+  function silence(dur) {
+    if (!ok || state.muted || !droneGain) return;
+    droneGain.gain.cancelScheduledValues(ctx.currentTime);
+    droneGain.gain.setTargetAtTime(0.0001, ctx.currentTime, (dur || 0.8) / 3);
+  }
+  function restoreDrone() {
+    if (!ok || state.muted || !droneGain) return;
+    droneGain.gain.cancelScheduledValues(ctx.currentTime);
+    droneGain.gain.setTargetAtTime(droneLevel, ctx.currentTime, 1.2);
+  }
+
+  /* --- одиночный низкочастотный удар (суб) --- */
+  function thump(t, f0, dur, vol) {
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(20, f0 * 0.45), t + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+
+  /* --- сердцебиение: два коротких низких удара --- */
+  function heartbeat() {
+    if (!alive()) { if (!ok) fb.play('thump'); return; }
+    const t = ctx.currentTime;
+    thump(t, 62, 0.17, 0.95);
+    thump(t + 0.23, 52, 0.14, 0.65);
+  }
+
+  /* --- шёпот: bandpass на шуме + панорамирование + «слоги» (AM) --- */
+  function whisper(vol, dur, pan) {
+    if (!alive()) { if (!ok) fb.play('whisper'); return; }
+    vol = vol || 0.16; dur = dur || 1.5; pan = pan || rand(-0.8, 0.8);
+    const t = ctx.currentTime;
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    src.playbackRate.value = rand(0.8, 1.25);
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = rand(4, 9);
+    bp.frequency.setValueAtTime(rand(700, 1700), t);
+    bp.frequency.linearRampToValueAtTime(rand(350, 950), t + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + dur * 0.35);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    // «слоги»: амплитудная модуляция 6–11 Гц
+    const am = ctx.createOscillator(); am.frequency.value = rand(6, 11);
+    const amg = ctx.createGain(); amg.gain.value = vol * 0.55;
+    am.connect(amg); amg.connect(g.gain);
+    src.connect(bp); bp.connect(g);
+    let out = g;
+    if (ctx.createStereoPanner) {
+      const pn = ctx.createStereoPanner(); pn.pan.value = pan;
+      g.connect(pn); out = pn;
+    }
+    out.connect(master);
+    const send = ctx.createGain(); send.gain.value = 0.5;
+    out.connect(send); send.connect(revIn);
+    src.start(t); am.start(t); src.stop(t + dur + 0.15); am.stop(t + dur + 0.15);
+  }
+
+  /* --- скрип / стук / треск / щелчок / глитч --- */
+  function creak() {
+    if (!alive()) { if (!ok) fb.play('whisper'); return; }
+    const t = ctx.currentTime, dur = rand(0.7, 1.2);
+    const o = ctx.createOscillator(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(rand(70, 110), t);
+    o.frequency.linearRampToValueAtTime(rand(45, 75), t + dur);
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
+    bp.frequency.value = rand(500, 1100); bp.Q.value = 12;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(rand(0.05, 0.11), t + 0.2);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    // неровность скрипа
+    const am = ctx.createOscillator(); am.frequency.value = rand(9, 16);
+    const amg = ctx.createGain(); amg.gain.value = 0.04;
+    am.connect(amg); amg.connect(g.gain);
+    o.connect(bp); bp.connect(g); g.connect(master);
+    const send = ctx.createGain(); send.gain.value = 0.6; g.connect(send); send.connect(revIn);
+    o.start(t); am.start(t); o.stop(t + dur + 0.1); am.stop(t + dur + 0.1);
+  }
+  function knock(n) {
+    if (!alive()) { if (!ok) fb.play('thump'); return; }
+    n = n || 2;
+    const t0 = ctx.currentTime;
+    for (let i = 0; i < n; i++) {
+      const t = t0 + i * rand(0.28, 0.42);
+      thump(t, rand(75, 95), 0.14, 0.8);
+      const src = ctx.createBufferSource(); src.buffer = noiseBuf;
+      const bp = ctx.createBiquadFilter(); bp.type = 'lowpass'; bp.frequency.value = 900;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+      src.connect(bp); bp.connect(g); g.connect(master);
+      src.start(t, rand(0, 1)); src.stop(t + 0.15);
+    }
+  }
+  function crack() {                          // резкий треск
+    if (!alive()) { if (!ok) fb.play('glitch'); return; }
+    const t = ctx.currentTime;
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1800;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    src.connect(hp); hp.connect(g); g.connect(master);
+    src.start(t, rand(0, 1)); src.stop(t + 0.12);
+  }
+  function glitch() {
+    if (!alive()) { if (!ok) fb.play('glitch'); return; }
+    const t = ctx.currentTime;
+    for (let i = 0; i < 3; i++) {
+      const tt = t + i * rand(0.02, 0.07);
+      const o = ctx.createOscillator(); o.type = i % 2 ? 'square' : 'sawtooth';
+      o.frequency.value = rand(120, 2400);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, tt);
+      g.gain.exponentialRampToValueAtTime(rand(0.05, 0.14), tt + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, tt + rand(0.04, 0.1));
+      o.connect(g); g.connect(master);
+      o.start(tt); o.stop(tt + 0.14);
+    }
+    crack();
+  }
+  function tick() {                           // щелчок интерфейса
+    if (!alive()) { if (!ok) fb.play('click'); return; }
+    const t = ctx.currentTime;
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3000;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+    src.connect(hp); hp.connect(g); g.connect(master);
+    src.start(t, rand(0, 1)); src.stop(t + 0.06);
+  }
+
+  /* --- СКРИМЕР: burst шума + пила 200→1200 + waveshaper + gain-энвелоп --- */
+  function scream(intensity) {
+    intensity = intensity == null ? 1 : intensity;
+    if (!alive()) { if (!ok) fb.play('scream'); return; }
+    const t = ctx.currentTime;
+    // 1) шумовой burst через bandpass с ростом частоты
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    src.playbackRate.value = rand(0.9, 1.2);
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.7;
+    bp.frequency.setValueAtTime(900, t);
+    bp.frequency.exponentialRampToValueAtTime(4200, t + 0.25);
+    bp.frequency.exponentialRampToValueAtTime(600, t + 1.4);
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.0001, t);
+    ng.gain.exponentialRampToValueAtTime(0.9 * intensity, t + 0.012);
+    ng.gain.exponentialRampToValueAtTime(0.0008, t + 1.55);
+    // 2) пила 200 → 1200 Гц через дисторшн
+    const o = ctx.createOscillator(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(200, t);
+    o.frequency.exponentialRampToValueAtTime(1200, t + 0.18);
+    o.frequency.exponentialRampToValueAtTime(330, t + 1.15);
+    const ws = ctx.createWaveShaper(); ws.curve = makeCurve(30); ws.oversample = '4x';
+    const og = ctx.createGain();
+    og.gain.setValueAtTime(0.0001, t);
+    og.gain.exponentialRampToValueAtTime(0.75 * intensity, t + 0.02);
+    og.gain.exponentialRampToValueAtTime(0.001, t + 1.35);
+    o.connect(ws); ws.connect(og);
+    // 3) суб-удар + реверб-посылка
+    thump(t, 72, 0.45, 0.95 * intensity);
+    const out = ctx.createGain(); out.gain.value = 1;
+    ng.connect(out); og.connect(out); out.connect(master);
+    const send = ctx.createGain(); send.gain.value = 0.4;
+    out.connect(send); send.connect(revIn);
+    src.connect(bp); bp.connect(ng);
+    const stop = t + 1.75;
+    src.start(t); o.start(t); src.stop(stop); o.stop(stop);
+  }
+  /** Тихий, БЛИЗКИЙ крик для второго скримера + громкий шёпот поверх */
+  function screamClose() {
+    scream(0.42);
+    if (!alive()) return;
+    whisper(0.5, 2.6, rand(-0.3, 0.3));
+    whisper(0.35, 2.2, rand(-0.9, 0.9));
+  }
+
+  /* --- мелодия «спасибо за игру»: ломанный ре-минор, чуть расстраивается --- */
+  function fakeCalm() {
+    if (!alive()) { if (!ok) fb.play('click'); return; }
+    const t0 = ctx.currentTime;
+    [293.66, 349.23, 440.0].forEach((f, i) => {
+      const o = ctx.createOscillator(); o.type = 'sine';
+      o.frequency.setValueAtTime(f, t0);
+      o.frequency.linearRampToValueAtTime(f * (1 + rand(0.004, 0.02)), t0 + 2.6);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t0 + i * 0.14);
+      g.gain.linearRampToValueAtTime(0.07, t0 + i * 0.14 + 0.4);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 3);
+      o.connect(g); g.connect(master);
+      const send = ctx.createGain(); send.gain.value = 0.8; g.connect(send); send.connect(revIn);
+      o.start(t0 + i * 0.14); o.stop(t0 + 3.2);
+    });
+  }
+  /** Низкий гул «зависшей системы» для BSOD */
+  function bsodHum() {
+    if (!alive()) { if (!ok) fb.play('thump'); return; }
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 48;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 220;
+    const ws = ctx.createWaveShaper(); ws.curve = makeCurve(12);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.18, t + 0.3);
+    g.gain.linearRampToValueAtTime(0.0001, t + 4.5);
+    o.connect(lp); lp.connect(ws); ws.connect(g); g.connect(master);
+    o.start(t); o.stop(t + 4.6);
+  }
+
+  /* --- управление --- */
+  function setMuted(m) {
+    state.muted = m;
+    if (master && ctx) {
+      master.gain.cancelScheduledValues(ctx.currentTime);
+      master.gain.setTargetAtTime(m ? 0 : 0.85, ctx.currentTime, 0.1);
+    }
+  }
+  return {
+    init, resume, setMuted,
+    setDrone, setDrive, silence, restoreDrone,
+    heartbeat, whisper, creak, knock, crack, glitch, tick,
+    scream, screamClose, fakeCalm, bsodHum,
+    get ready() { return ok; }
+  };
+})();
+
+/* ======================== 3. ГРАФИКА (Canvas / DOM FX) ======================== */
+
+/* ---------- ЗЕРНО: дешёвый шум на пониженном разрешении, ~24 к/с ---------- */
+const grain = (function () {
+  const cv = $('#grain');
+  const g = cv.getContext && cv.getContext('2d');
+  if (!g) return { set(){}, resize(){} };
+  let W = 2, H = 2, img = null, last = 0, intensity = 0.10;
+  const SCALE = 0.30;                        // внутреннее разрешение ≈ 30% от экрана
+  function resize() {
+    W = Math.max(2, Math.floor(innerWidth * SCALE));
+    H = Math.max(2, Math.floor(innerHeight * SCALE));
+    cv.width = W; cv.height = H;
+    img = g.createImageData(W, H);
+  }
+  function frame(ts) {
+    requestAnimationFrame(frame);
+    if (document.hidden || !img) return;
+    const gap = REDUCE ? 150 : 40;           // ~24 fps (ещё реже при reduced-motion)
+    if (ts - last < gap) return;
+    last = ts;
+    const d = img.data, a = intensity * 255;
+    for (let i = 0; i < d.length; i += 4) {
+      const v = (Math.random() * 255) | 0;
+      d[i] = v; d[i + 1] = v; d[i + 2] = v;
+      d[i + 3] = (Math.random() * a) | 0;
+    }
+    g.putImageData(img, 0, 0);
+  }
+  resize();
+  requestAnimationFrame(frame);
+  addEventListener('resize', resize);
+  return { set(v) { intensity = v; }, resize };
+})();
+
+/* ---------- ГЛАЗА: пары глаз в темноте, следят за курсором, моргают ---------- */
+const eyes = (function () {
+  const cv = $('#eyes');
+  const g = cv.getContext && cv.getContext('2d');
+  if (!g) return { set(){}, tick(){} };
+  let W = 0, H = 0, list = [], mx = () => innerWidth / 2, my = () => innerHeight / 2;
+  let spawnAcc = 0, last = 0, enabled = false;
+  function resize() {
+    W = Math.floor(innerWidth * Math.min(DPR, 1.5));
+    H = Math.floor(innerHeight * Math.min(DPR, 1.5));
+    cv.width = W; cv.height = H;
+  }
+  resize(); addEventListener('resize', resize);
+  function spawn() {
+    if (list.length >= 3) return;
+    list.push({
+      x: rand(0.08, 0.92) * W, y: rand(0.12, 0.86) * H,
+      s: rand(16, 46) * (DPR > 1 ? 1.2 : 1),
+      born: performance.now(), life: rand(4500, 10000),
+      blinkAt: rand(900, 4200), blinkT: 0, ph: rand(0, 9)
+    });
+  }
+  function frame(ts) {
+    requestAnimationFrame(frame);
+    if (document.hidden) return;
+    if (ts - last < 33) return;               // 30 fps
+    const dt = ts - last; last = ts;
+    g.clearRect(0, 0, W, H);
+    if (!enabled) { list.length = 0; return; }
+    // спавн тем чаще, чем дальше фаза
+    spawnAcc += dt * (0.00018 + state.phase * 0.00035 + state.loop * 0.0004);
+    if (spawnAcc > 1) { spawnAcc = 0; spawn(); }
+    const px = mx() * (W / innerWidth), py = my() * (W / innerWidth);
+    for (let i = list.length - 1; i >= 0; i--) {
+      const e = list[i], age = ts - e.born;
+      if (age > e.life) { list.splice(i, 1); continue; }
+      // огибающая появления/исчезновения
+      let a = Math.min(1, age / 700) * Math.min(1, (e.life - age) / 900);
+      // моргание
+      let open = 1;
+      if (age > e.blinkAt && age < e.blinkAt + 160)
+        open = Math.abs(Math.cos((age - e.blinkAt) / 160 * Math.PI));
+      // взгляд в сторону курсора
+      const dx = clamp((px - e.x) / (innerWidth * 0.5), -1, 1);
+      const dy = clamp((py - e.y) / (innerHeight * 0.5), -1, 1);
+      const s = e.s, hx = e.x, hy = e.y;
+      g.save();
+      g.globalAlpha = a * 0.75;
+      // склера — тусклая
+      const grd = g.createRadialGradient(hx, hy, 1, hx, hy, s * 1.7);
+      grd.addColorStop(0, 'rgba(214,210,196,0.85)');
+      grd.addColorStop(0.6, 'rgba(180,176,160,0.35)');
+      grd.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = grd;
+      g.beginPath();
+      g.ellipse(hx, hy, s * 1.55, Math.max(1, s * 1.05 * open), 0, 0, Math.PI * 2);
+      g.fill();
+      if (open > 0.25) {
+        // зрачок смотрит на курсор
+        g.fillStyle = '#050505';
+        g.beginPath();
+        g.ellipse(hx + dx * s * 0.5, hy + dy * s * 0.32,
+                  s * 0.62, s * 0.62 * open, 0, 0, Math.PI * 2);
+        g.fill();
+        // красная искорка
+        g.fillStyle = 'rgba(190,20,20,' + (0.35 + 0.35 * Math.sin(ts / 300 + e.ph)) + ')';
+        g.beginPath();
+        g.arc(hx + dx * s * 0.5 + s * 0.2, hy + dy * s * 0.32 - s * 0.18, s * 0.14, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.restore();
+    }
+  }
+  requestAnimationFrame(frame);
+  return {
+    set(v) { enabled = v; },
+    look(x, y) { mx = () => x; my = () => y; }
+  };
+})();
+
+/* ---------- ТЁМНАЯ КОМНАТА на экране входа: пыль + силуэт в глубине ---------- */
+const room = (function () {
+  const cv = $('#room');
+  const g = cv.getContext && cv.getContext('2d');
+  if (!g) return { set(){}, resize(){} };
+  let W = 0, H = 0, dust = [], on = false, last = 0, silhouette = { a: 0, target: 0, t: 0 };
+  function resize() {
+    W = cv.width = Math.floor(innerWidth * Math.min(DPR, 1.5));
+    H = cv.height = Math.floor(innerHeight * Math.min(DPR, 1.5));
+    dust = [];
+    const n = MOBILE ? 26 : 46;
+    for (let i = 0; i < n; i++) dust.push({
+      x: rand(0, W), y: rand(0, H), r: rand(0.6, 2.4),
+      vx: rand(-0.06, 0.06), vy: rand(-0.12, -0.02), a: rand(0.04, 0.2)
+    });
+  }
+  resize(); addEventListener('resize', resize);
+  function frame(ts) {
+    requestAnimationFrame(frame);
+    if (document.hidden || !on) return;
+    if (ts - last < 45) return;               // ~22 fps
+    const dt = Math.min(50, ts - last); last = ts;
+    g.clearRect(0, 0, W, H);
+    // лёгкое «дыхание» света
+    const flick = 0.85 + 0.15 * Math.sin(ts / 900) + (Math.random() < 0.02 ? -0.3 : 0);
+    // стены: тёмный радиальный градиент
+    const bg = g.createRadialGradient(W / 2, H * 0.42, 10, W / 2, H * 0.5, Math.max(W, H) * 0.7);
+    bg.addColorStop(0, 'rgba(24,24,26,' + (0.9 * flick) + ')');
+    bg.addColorStop(0.45, 'rgba(10,10,12,0.95)');
+    bg.addColorStop(1, '#000');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    // дверной проём вдали
+    const dw = W * 0.13, dh = H * 0.42, dx = W * 0.7, dy = H * 0.34;
+    g.fillStyle = 'rgba(0,0,0,0.92)';
+    g.fillRect(dx, dy, dw, dh);
+    g.strokeStyle = 'rgba(90,86,74,' + (0.25 * flick) + ')';
+    g.lineWidth = 2; g.strokeRect(dx, dy, dw, dh);
+    // силуэт в проёме (моргает редко)
+    silhouette.t += dt;
+    if (silhouette.t > rand(4000, 9000)) { silhouette.t = 0; silhouette.target = silhouette.target ? 0 : 0.55; }
+    silhouette.a += (silhouette.target - silhouette.a) * 0.02;
+    if (silhouette.a > 0.02) {
+      g.save(); g.globalAlpha = silhouette.a;
+      g.fillStyle = '#000';
+      const cx = dx + dw / 2, base = dy + dh;
+      g.beginPath();
+      g.ellipse(cx, base - dh * 0.62, dw * 0.24, dh * 0.16, 0, 0, Math.PI * 2); // голова
+      g.fill();
+      g.fillRect(cx - dw * 0.26, base - dh * 0.5, dw * 0.52, dh * 0.5);          // корпус
+      // две искорки глаз
+      g.globalAlpha = silhouette.a * (0.5 + 0.5 * Math.sin(ts / 400));
+      g.fillStyle = 'rgba(200,30,30,0.9)';
+      g.fillRect(cx - dw * 0.1, base - dh * 0.65, 3, 3);
+      g.fillRect(cx + dw * 0.06, base - dh * 0.65, 3, 3);
+      g.restore();
+    }
+    // пыль
+    g.fillStyle = '#d8d4c6';
+    for (const p of dust) {
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.y < -4) { p.y = H + 4; p.x = rand(0, W); }
+      if (p.x < -4) p.x = W + 4; if (p.x > W + 4) p.x = -4;
+      g.globalAlpha = p.a * flick;
+      g.beginPath(); g.arc(p.x, p.y, p.r, 0, Math.PI * 2); g.fill();
+    }
+    g.globalAlpha = 1;
+  }
+  requestAnimationFrame(frame);
+  return { set(v) { on = v; if (v) last = 0; }, resize };
+})();
+
+/* ---------- КУРСОР: крестик + «глаз», тянущийся за указателем ---------- */
+const cursorFX = (function () {
+  const cur = $('#cursor'), eye = $('#cursorEye'), pupil = eye && eye.querySelector('.pupil');
+  let x = innerWidth / 2, y = innerHeight / 2, ex = x, ey = y, shown = false;
+  if (FINE) document.body.classList.add('fine');
+  addEventListener('pointermove', e => {
+    x = e.clientX; y = e.clientY; shown = true;
+    eyes.look(x, y);
+  }, { passive: true });
+  // подсветка интерактивных элементов
+  document.addEventListener('pointerover', e => {
+    if (!cur) return;
+    const hot = e.target.closest && e.target.closest('button,a,input,label,.entry-h');
+    cur.classList.toggle('hot', !!hot);
+  }, { passive: true });
+  function frame() {
+    requestAnimationFrame(frame);
+    if (!FINE || !cur) return;
+    cur.style.transform = 'translate(' + (x - 10) + 'px,' + (y - 10) + 'px)';
+    // глаз отстаёт (инерция) и смотрит в сторону движения
+    ex = lerp(ex, x, 0.10); ey = lerp(ey, y, 0.10);
+    if (eye) {
+      eye.style.transform = 'translate(' + (ex - 39) + 'px,' + (ey - 23) + 'px)';
+      if (pupil) {
+        const dx = clamp((x - ex) * 0.35, -12, 12);
+        const dy = clamp((y - ey) * 0.35, -8, 8);
+        pupil.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      }
+    }
+  }
+  requestAnimationFrame(frame);
+  return { get x() { return x; }, get y() { return y; }, get shown() { return shown; } };
+})();
+
+/* ---------- ПРИЗРАК-ДВОЙНИК: движется к кнопке раньше пользователя ---------- */
+const ghost = (function () {
+  const el = $('#ghostCursor');
+  let busy = false;
+  function setPos(px, py) {
+    if (!el) return;
+    el.style.setProperty('--gx', px + 'px');
+    el.style.setProperty('--gy', py + 'px');
+    el.style.transform = 'translate(' + (px - 13) + 'px,' + (py - 13) + 'px)';
+  }
+  /** Плавно ведёт призрак к центру элемента, «нажимает» его, исчезает */
+  async function moveTo(target, opts) {
+    if (!el || busy || !target) return false;
+    opts = opts || {};
+    busy = true;
+    const r = target.getBoundingClientRect();
+    const tx = r.left + r.width / 2, ty = r.top + r.height / 2;
+    let sx = clamp(rand(0.12, 0.88) * innerWidth, 40, innerWidth - 40);
+    let sy = clamp(rand(0.2, 0.8) * innerHeight, 40, innerHeight - 40);
+    el.classList.add('show'); el.classList.remove('pulse');
+    setPos(sx, sy);
+    await anim(opts.dur || 2600, t => {
+      const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const wob = Math.sin(t * 14) * 9 * (1 - e);
+      setPos(lerp(sx, tx, e) + wob, lerp(sy, ty, e) + Math.cos(t * 11) * 6 * (1 - e));
+    });
+    setPos(tx, ty);
+    el.classList.add('pulse');
+    sfx.tick();
+    if (opts.onClick) opts.onClick();
+    await sleep(600);
+    el.classList.remove('show', 'pulse');
+    busy = false;
+    return true;
+  }
+  return { moveTo, get busy() { return busy; } };
+})();
+
+/* ---------- БИТЫЕ ПИКСЕЛИ: всплывающие прямоугольники «сломанного экрана» ---------- */
+const pixels = (function () {
+  const cv = $('#pixels');
+  const g = cv.getContext && cv.getContext('2d');
+  if (!g) return { spawn(){}, resize(){} };
+  let W = 0, H = 0, items = [], running = false;
+  const COLORS = ['#ff1c1c', '#ffffff', '#000000', '#1cf0ff', '#a5121b', '#e8e3d3'];
+  function resize() {
+    W = cv.width = innerWidth; H = cv.height = innerHeight;   // пиксели — без DPR, они и так «пиксельные»
+  }
+  resize(); addEventListener('resize', resize);
+  function frame() {
+    if (!running) return;
+    requestAnimationFrame(frame);
+    g.clearRect(0, 0, W, H);
+    const now = performance.now();
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      if (now > it.end) { items.splice(i, 1); continue; }
+      g.globalAlpha = it.a;
+      g.fillStyle = it.c;
+      g.fillRect(it.x, it.y, it.w, it.h);
+      // «рваный» край: пара мелких блоков рядом
+      g.fillRect(it.x + it.w, it.y + rand(0, it.h), rand(2, 9), rand(2, 6));
+    }
+    g.globalAlpha = 1;
+    if (!items.length) { running = false; g.clearRect(0, 0, W, H); }
+  }
+  return {
+    spawn(n, dur) {
+      if (REDUCE && Math.random() < 0.5) n = Math.max(1, n >> 1);
+      for (let i = 0; i < n; i++) items.push({
+        x: rand(0, W - 30), y: rand(0, H - 20),
+        w: rand(4, 46), h: rand(3, 26),
+        c: pick(COLORS), a: rand(0.35, 0.95),
+        end: performance.now() + rand(dur * 0.4, dur)
+      });
+      if (!running) { running = true; requestAnimationFrame(frame); }
+    },
+    resize
+  };
+})();
+
+/* ---------- СКРЫТЫЕ СООБЩЕНИЯ: буквы у курсора + строки при скролле ---------- */
+const hidden = (function () {
+  const layer = $('#hiddenMsgs');
+  const LETTERS = 'ЯРЯДОМСТОБОЙОНСМОТРИТНЕОБОРАЧИВАЙСЯЗДЕСЬ'.split('');
+  const LINES = ['СМОТРИ ВВЕРХ', 'ОН НЕ МОРГАЕТ', 'ЭТО НЕ ТВОЙ САЙТ', 'ТЫ УЖЕ ЧИТАЛ ЭТО',
+                 'ЗА ТОБОЙ', 'ОСТАЛОСЬ МАЛО'];
+  let li = 0, lastSpawn = 0, lastScrollLine = 0;
+  function at(px, py) {
+    if (state.phase < 2 || state.busy) return;
+    const now = performance.now();
+    if (now - lastSpawn < 150) return;       // троттлинг
+    lastSpawn = now;
+    const s = document.createElement('span');
+    s.className = 'hm';
+    s.textContent = LETTERS[li = (li + 1) % LETTERS.length];
+    s.style.left = (px + rand(-6, 6)) + 'px';
+    s.style.top = (py + rand(-6, 6)) + 'px';
+    layer.appendChild(s);
+    setTimeout(() => s.remove(), 1800);
+  }
+  function line() {
+    if (state.phase < 2 || state.busy) return;
+    const now = performance.now();
+    if (now - lastScrollLine < 5000) return;
+    lastScrollLine = now;
+    const d = document.createElement('div');
+    d.className = 'hline';
+    d.textContent = pick(LINES);
+    layer.appendChild(d);
+    setTimeout(() => d.remove(), 900);
+  }
+  return { at, line };
+})();
+
+/* ======================== 4. ГЛИТЧИ, МУТАЦИИ, ОШИБКИ ======================== */
+
+/* ---------- Тряска / инверсия / «рябь» ---------- */
+let shakeTimer = null, glitchTimer = null, warpTimer = null;
+function screenShake(kind) {
+  const w = $('#world');
+  if (!w) return;
+  w.classList.remove('shaking', 'shakingHard');
+  void w.offsetWidth;                        // рестарт анимации
+  w.classList.add(kind === 'hard' ? 'shakingHard' : 'shaking');
+  clearTimeout(shakeTimer);
+  shakeTimer = setTimeout(() => w.classList.remove('shaking', 'shakingHard'),
+    kind === 'hard' ? 550 : 380);
+}
+function flashScreen() {
+  const f = $('#flash');
+  if (!f) return;
+  f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+}
+/** Одиночный глитч-толчок: RGB, иногда инверсия/hue, пиксели, звук */
+function glitchBurst(opt) {
+  opt = opt || {};
+  const dur = opt.dur || rand(280, 620);
+  const w = $('#world');
+  document.body.classList.add('glitching', 'chroma');
+  clearTimeout(glitchTimer);
+  glitchTimer = setTimeout(() => {
+    document.body.classList.remove('glitching');
+    if (!opt.keepChroma) document.body.classList.remove('chroma');
+  }, dur);
+  if (opt.keepChroma) document.body.classList.add('chroma');
+  pixels.spawn(opt.pixels || randi(3, 9), dur * 1.4);
+  if (!REDUCE) {
+    const roll = Math.random();
+    if (roll < 0.3) {                        // инверсия на пару кадров
+      w.classList.add('inverting');
+      setTimeout(() => w.classList.remove('inverting'), randi(60, 150));
+    } else if (roll < 0.5) {                 // hue-rotate
+      w.classList.add('huing');
+      setTimeout(() => w.classList.remove('huing'), randi(70, 170));
+    } else if (roll < 0.65 && !MOBILE) {     // SVG-рябь (тяжёлая — только десктоп)
+      w.classList.add('warp');
+      clearTimeout(warpTimer);
+      warpTimer = setTimeout(() => w.classList.remove('warp'), randi(180, 380));
+    }
+  }
+  if (opt.shake) screenShake(opt.shake);
+  if (!opt.silent) sfx.glitch();
+}
+/** Регулярные случайные глитчи фазы 2+ */
+function startAmbientGlitch() {
+  (function loop() {
+    const gap = rand(state.phase >= 3 ? 5500 : 9000, state.phase >= 3 ? 12000 : 19000);
+    laterS(() => {
+      if (state.entered && state.phase >= 2 && !state.busy && !REDUCE)
+        glitchBurst({ dur: rand(200, 500) });
+      loop();
+    }, gap);
+  })();
+}
+
+/* ---------- МУТАЦИИ ТЕКСТА ---------- */
+const GLYPHS = '▓▒░█×§◊†‡¶©※#%&?'.split('');
+const CONFUSE = { 'о': '0', 'а': '@', 'е': 'e', 'с': 'c', 'р': 'p', 'х': 'x',
+                  'О': '0', 'А': 'A', 'Е': 'E', 'С': 'C', 'Р': 'P' };
+const DARK_WORDS = ['ОНО', 'ЗДЕСЬ', 'СМОТРИТ', 'НЕ УХОДИ', 'ТЫ ОДИН'];
+/** Заменяет часть букв на глифы/похожие символы. amount — доля символов. */
+function mutateStr(s, amount) {
+  amount = amount == null ? 0.1 : amount;
+  let out = '';
+  for (const ch of s) {
+    if (/\s/.test(ch)) { out += ch; continue; }
+    const r = Math.random();
+    if (r < amount * 0.55 && CONFUSE[ch]) out += CONFUSE[ch];
+    else if (r < amount * 0.85) out += pick(GLYPHS);
+    else out += ch;
+  }
+  return out;
+}
+/** Мутирует элемент «от исходного текста» (повторно — всегда от чистого) */
+function mutateEl(el, amount) {
+  if (!el) return;
+  if (el._orig == null) el._orig = el.textContent;
+  el.textContent = mutateStr(el._orig, amount == null ? 0.14 : amount);
+}
+/** Одна «порция» мутаций по видимым элементам */
+function mutateVisible(n) {
+  const pool = $$('[data-mut], h2.glitch, h3, .status, .sub').filter(el => {
+    const r = el.getBoundingClientRect();
+    return r.bottom > 0 && r.top < innerHeight && el.offsetParent !== null;
+  });
+  for (let i = 0; i < n && pool.length; i++) mutateEl(pick(pool), rand(0.1, 0.3));
+}
+/** Текст, который меняется, пока его читают (наведение → пауза → мутация) */
+function armReadingMutation() {
+  $$('.entry-b p, #intro p, .deal li').forEach(p => {
+    let t = null;
+    p.addEventListener('pointerenter', () => {
+      if (state.phase < 2) return;
+      clearTimeout(t);
+      t = later(() => {
+        if (state.busy) return;
+        mutateEl(p, rand(0.16, 0.34));
+        sfx.tick();
+        // иногда дублируем последнюю фразу — «повторение»
+        if (Math.random() < 0.35 && p.textContent) {
+          const words = p.textContent.trim().split(/\s+/);
+          const tail = words.slice(-6).join(' ');
+          p.textContent = p.textContent + ' ' + tail;
+        }
+      }, rand(2200, 3400));                  // задержка реакции 2–3 с
+      state.timers.push(t);
+    });
+    p.addEventListener('pointerleave', () => clearTimeout(t));
+  });
+}
+
+/* ---------- ФЕЙКОВЫЕ СИСТЕМНЫЕ ОШИБКИ ---------- */
+const ERR_MSGS = [
+  'ОНО ЗА ТОБОЙ.',
+  'НЕ ОБОРАЧИВАЙСЯ.',
+  'Я ВИЖУ ТЕБЯ В ОТРАЖЕНИИ ЭКРАНА.',
+  'ЭТА СТРАНИЦА ЧИТАЕТ ТЕБЯ, А НЕ ТЫ ЕЁ.',
+  'ОБНАРУЖЕН ВТОРОЙ ПОЛЬЗОВАТЕЛЬ. ИСТОЧНИК: ТЫ.',
+  'ПОПЫТКА ВЫХОДА ОТКЛОНЕНА СОГЛАШЕНИЕМ.',
+  'ОСТАЛОСЬ 00:00:13. ПОТОМ — СНОВА.',
+  'ВАШ КУРСОР ДВИЖЕТСЯ САМ. НЕ ПРАВЬТЕ ЕГО.',
+  'СЕССИЯ ПРОДЛЕНА. НАВСЕГДА.',
+  'ФРАГМЕНТ ПАМЯТИ ПОВРЕЖДЁН: «ТЫ УЖЕ БЫЛ ЗДЕСЬ».'
+];
+function showError(text, opt) {
+  opt = opt || {};
+  if (state.busy && !opt.force) return null;
+  const layer = $('#errLayer');
+  const el = document.createElement('div');
+  el.className = 'err';
+  const code = '0x' + (0x13000 + randi(0, 0xEFFF)).toString(16).toUpperCase();
+  el.innerHTML =
+    '<div class="err-h"><span>Системная ошибка</span><button class="x" aria-label="закрыть">✕</button></div>' +
+    '<div class="err-b"><span class="txt"></span><span class="code">КОД: ' + code +
+    ' · МОДУЛЬ: НАБЛЮДЕНИЕ</span></div>';
+  el.querySelector('.txt').textContent = text || pick(ERR_MSGS);
+  // позиция — внутри вьюпорта, с учётом мобильных размеров
+  const w = Math.min(340, innerWidth * 0.86), h = 130;
+  el.style.left = clamp(rand(16, innerWidth - w - 16), 8, innerWidth - 8) + 'px';
+  el.style.top = clamp(rand(60, innerHeight - h - 24), 8, innerHeight - 8) + 'px';
+  layer.appendChild(el);
+  sfx.glitch();
+  if (opt.shake !== false) screenShake('soft');
+  // Задержанная реакция: крестик «не срабатывает» первые 700 мс
+  let armed = false;
+  const armT = setTimeout(() => { armed = true; }, 700);
+  el.querySelector('.x').addEventListener('click', () => {
+    if (!armed) {                            // первый клик — окно «не понимает»
+      el.classList.remove('nod'); void el.offsetWidth; el.classList.add('nod');
+      sfx.glitch();
+      return;
+    }
+    clearTimeout(armT);
+    el.classList.add('out');
+    setTimeout(() => el.remove(), 320);
+  });
+  // авто-закрытие
+  const autoT = setTimeout(() => {
+    if (!el.isConnected) return;
+    el.classList.add('out');
+    setTimeout(() => el.remove(), 320);
+  }, opt.ttl || rand(5000, 9000));
+  state.timers.push(armT, autoT);
+  return el;
+}
+/** Цикл случайных ошибок (фаза 2+) */
+function startErrorRain() {
+  (function loop() {
+    laterS(() => {
+      if (state.entered && state.phase >= 2 && !state.busy) showError();
+      loop();
+    }, rand(15000, 30000));
+  })();
+}
+
+/* ---------- ЦЕНТРИРОВАННОЕ СООБЩЕНИЕ (паузы, «ты в порядке?») ---------- */
+let msgTimer = null;
+function showMsg(text, ms) {
+  const m = $('#msg'), t = $('#msgText');
+  if (!m) return Promise.resolve();
+  t.textContent = text;
+  m.classList.remove('hidden');
+  clearTimeout(msgTimer);
+  return new Promise(res => {
+    msgTimer = setTimeout(() => { m.classList.add('hidden'); res(); }, ms || 2600);
+  });
+}
+function hideMsg() {
+  clearTimeout(msgTimer);
+  const m = $('#msg'); if (m) m.classList.add('hidden');
+}
+
+/* ---------- БЛОКИРОВКА СКРОЛЛА ВО ВРЕМЯ СКРИМЕРОВ ---------- */
+function lockScroll(on) {
+  const p = $('#page');
+  if (!p) return;
+  p.classList.toggle('locked', on);
+  document.body.style.overscrollBehavior = on ? 'none' : '';
+}
+
+/* ---------- КНОПКИ, КОТОРЫЕ УБЕГАЮТ ОТ КУРСОРА (но в итоге работают) ---------- */
+function makeRunaway(btn, maxDodge, onDone) {
+  if (!btn) return;
+  let dodges = 0, done = false;
+  const dodge = () => {
+    if (dodges >= maxDodge || done) return;
+    dodges++;
+    const r = btn.getBoundingClientRect();
+    const nx = clamp(rand(24, innerWidth - r.width - 24), 8, innerWidth - r.width - 8);
+    const ny = clamp(rand(56, innerHeight - r.height - 24), 8, innerHeight - r.height - 8);
+    btn.style.position = 'fixed';
+    btn.style.left = nx + 'px';
+    btn.style.top = ny + 'px';
+    btn.style.zIndex = '70';
+    sfx.tick();
+    if (dodges >= maxDodge) btn.textContent = btn.dataset.doneLabel || btn.textContent;
+  };
+  // мышь: убегает при наведении
+  btn.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') dodge(); });
+  // тач/клик: пока убегает — промах; после лимита — срабатывает
+  btn.addEventListener('click', e => {
+    if (done) return;
+    if (dodges < maxDodge) { e.preventDefault(); e.stopPropagation(); dodge(); return; }
+    done = true;
+    sfx.tick();
+    onDone && onDone();
+  });
+}
+
+/* ---------- ПОПАСТ-БЮЛЛЕТЕНЬ (появляется в фазе 2) ---------- */
+function showPopup() {
+  if (state.popupShown || state.busy) return;
+  state.popupShown = true;
+  const p = $('#popup');
+  p.classList.remove('hidden');
+  sfx.creak();
+  // Кнопка «Закрыть» убегает 4 раза, потом действительно закрывает
+  makeRunaway($('#btnPopClose'), 4, () => {
+    p.classList.add('hidden');
+    sfx.whisper(0.22, 2.2, rand(-0.7, 0.7));
+    later(() => showError('ТЫ НИКУДА НЕ УЙДЁШЬ. НО МОЖЕШЬ ПОПРОБОВАТЬ ЕЩЁ РАЗ.'), 1400);
+  });
+  $('#btnSub').onclick = () => {
+    p.classList.add('hidden');
+    sfx.tick();
+    later(() => showError('ПОДПИСКА ОФОРМЛЕНА. ВЫ УЖЕ ПОДПИСАНЫ — НАВСЕГДА.'), 1500);
+    escalateTo(Math.max(state.phase, 2));
+  };
+}
+
+/* ======================== 5. ФАЗЫ, СКРИМЕРЫ, ПЕТЛЯ, ТРИГГЕРЫ ======================== */
+
+/* ---------- ПРОЦЕДУРНОЕ ЛИЦО (Canvas): бледное вытянутое лицо,
+   чёрные глаза, искажённая улыбка ---------- */
+function drawFace(g, W, H, p) {
+  g.clearRect(0, 0, W, H);
+  g.save();
+  g.translate(W / 2 + (p.ox || 0), H / 2 + (p.oy || 0));
+  const base = Math.min(W, H);
+  const s = p.scale * (base / 620);
+  g.scale(s, s);
+  g.globalAlpha = p.alpha == null ? 1 : p.alpha;
+  const T = p.time || 0;
+
+  /* — силуэт: вытянутый овал с «плавающим», дышащим контуром — */
+  g.beginPath();
+  for (let a = 0; a <= Math.PI * 2 + 0.001; a += 0.06) {
+    const wob = Math.sin(a * 5 + T * 3) * 7 + Math.sin(a * 11 - T * 2.2) * 5 +
+                Math.sin(a * 17 + T * 1.4) * 3;
+    const rx = 146 + wob * 1.1, ry = 230 + wob * 1.5;
+    const x = Math.cos(a) * rx * (1 + 0.12 * Math.sin(a + 0.6));
+    const y = Math.sin(a) * ry;
+    if (a === 0) g.moveTo(x, y); else g.lineTo(x, y);
+  }
+  g.closePath();
+  const grd = g.createRadialGradient(-42, -92, 12, 0, 24, 300);
+  grd.addColorStop(0, '#e9e4d6');
+  grd.addColorStop(0.42, '#b5ae9e');
+  grd.addColorStop(0.76, '#57524a');
+  grd.addColorStop(1, '#0b0a09');
+  g.fillStyle = grd;
+  g.fill();
+
+  /* — глаза: чёрные провалы, асимметричные — */
+  g.fillStyle = '#000';
+  g.beginPath();
+  g.ellipse(-62, -58, 44, 58 + Math.sin(T * 8) * 3, -0.12, 0, Math.PI * 2);
+  g.fill();
+  g.beginPath();
+  g.ellipse(56, -50, 51, 65 + Math.cos(T * 6.5) * 3, 0.1, 0, Math.PI * 2);
+  g.fill();
+  // тусклые красные искорки-зрачки
+  const gl = 0.3 + 0.35 * Math.sin(T * 2.1);
+  g.fillStyle = 'rgba(170,12,12,' + gl + ')';
+  g.beginPath(); g.arc(-58, -46, 7, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(61, -38, 6, 0, Math.PI * 2); g.fill();
+
+  /* — нос: тёмная щель — */
+  g.strokeStyle = 'rgba(0,0,0,.75)'; g.lineWidth = 9; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(4, -4); g.quadraticCurveTo(-14, 44, 6, 66); g.stroke();
+
+  /* — искажённая улыбка с рваными зубами — */
+  const sm = p.smile == null ? 0.7 : p.smile;
+  const mw = 130 + sm * 48;
+  g.beginPath();
+  g.moveTo(-mw, 96);
+  g.quadraticCurveTo(-mw * 0.4, 102 + 92 * sm, 0, 106 + 112 * sm);
+  g.quadraticCurveTo(mw * 0.45, 102 + 88 * sm, mw, 88);
+  g.quadraticCurveTo(mw * 0.5, 74 + 42 * sm, 0, 80 + 56 * sm);
+  g.quadraticCurveTo(-mw * 0.5, 78 + 46 * sm, -mw, 96);
+  g.closePath();
+  g.fillStyle = '#050403';
+  g.fill();
+  // зубы вдоль верхней губы
+  g.fillStyle = '#d0c8b5';
+  const teeth = 9;
+  for (let i = 0; i < teeth; i++) {
+    const tt = i / (teeth - 1);
+    const tx = -mw * 0.92 + tt * mw * 1.84;
+    const ty = 84 + Math.sin(tt * Math.PI) * (52 * sm + 14) + (i % 2 ? 3 : -2);
+    const tw = 10 + (i % 3) * 3;
+    const th = 15 + Math.sin(tt * 9 + T * 4) * 7 + (i % 2 ? 6 : 0);
+    g.beginPath();
+    g.moveTo(tx - tw / 2, ty);
+    g.lineTo(tx + tw / 2, ty);
+    g.lineTo(tx + (i % 2 ? 4 : -3), ty + th);
+    g.closePath();
+    g.fill();
+  }
+
+  /* — трещины / морщины — */
+  g.strokeStyle = 'rgba(18,14,10,.5)'; g.lineWidth = 3;
+  for (let i = 0; i < 5; i++) {
+    const a0 = -2.4 + i * 0.35;
+    g.beginPath();
+    g.moveTo(Math.cos(a0) * 90, Math.sin(a0) * 140 - 60);
+    g.quadraticCurveTo(Math.cos(a0) * 130 + Math.sin(T + i) * 8,
+                       Math.sin(a0) * 180 - 40,
+                       Math.cos(a0) * 152, Math.sin(a0) * 224 - 30);
+    g.stroke();
+  }
+  g.restore();
+}
+
+/* ---------- слои скримера ---------- */
+function showLayer(el) { el.classList.remove('hidden', 'out'); }
+function hideLayer(el) { el.classList.add('hidden'); el.classList.remove('out'); }
+function resizeScreamCanvas() {
+  const cv = $('#screamCanvas');
+  cv.width  = Math.floor(innerWidth  * Math.min(DPR, 1.5));
+  cv.height = Math.floor(innerHeight * Math.min(DPR, 1.5));
+  return cv.getContext('2d');
+}
+/** Ждать клик/тап или таймаут — для ложной развязки */
+function waitForClickOr(ms) {
+  return new Promise(res => {
+    const h = () => { cleanup(); res('click'); };
+    const tid = setTimeout(() => { cleanup(); res('timeout'); }, ms);
+    function cleanup() { clearTimeout(tid); document.removeEventListener('pointerdown', h); }
+    document.addEventListener('pointerdown', h);
+  });
+}
+
+/* ---------- ФАЗЫ ---------- */
+function escalateTo(ph) {
+  if (ph <= state.phase) return;
+  const prev = state.phase;
+  state.phase = ph;
+  document.body.classList.toggle('p2', ph >= 2);
+  document.body.classList.toggle('p3', ph >= 3);
+  if (prev < 2 && ph >= 2) onPhase2();
+  if (prev < 3 && ph >= 3) onPhase3();
+  if (prev < 4 && ph >= 4) onPhase4();
+}
+function onPhase2() {
+  state.phase2At = performance.now();
+  grain.set(0.14);
+  document.documentElement.style.setProperty('--vig', '.56');
+  startAmbientGlitch();     // случайные глитчи
+  startErrorRain();         // фейковые ошибки
+  sfx.creak();
+  glitchBurst({ dur: 650, shake: 'soft' });
+  // чекбокс «пробуждается» с задержкой — реакция сайта запаздывает
+  laterS(() => {
+    const c = $('#chkAgree');
+    if (c) {
+      c.disabled = false;
+      const l = $('#chkLabel');
+      if (l) l.textContent = 'Я прочитал и принимаю условия';
+    }
+  }, 2500);
+  // призрак-двойник идёт к чекбоксу раньше пользователя
+  laterS(() => {
+    if (state.phase < 2 || state.ghostDone || state.busy || !state.entered) return;
+    state.ghostDone = true;
+    ghostAgree();
+  }, rand(8000, 14000));
+  // попап-бюллетень
+  laterS(() => { if (state.phase >= 2 && state.entered && !state.busy) showPopup(); },
+         rand(14000, 22000));
+  // первая «ошибочка» с задержкой
+  laterS(() => {
+    if (state.phase >= 2 && state.entered && !state.busy)
+      showError('ОШИБКА НАБЛЮДЕНИЯ: ВЫ НЕ ОДНИ.');
+  }, rand(2600, 4200));
+}
+function onPhase3() {
+  grain.set(0.19);
+  document.documentElement.style.setProperty('--vig', '.63');
+  const st = $('#sysStatus');
+  if (st) st.textContent = 'СОСТОЯНИЕ: НАБЛЮДЕНИЕ АКТИВНО · ВЫ НЕ ОДНИ';
+  laterS(() => { if (state.entered && !state.busy) showMsg('...они знают, что ты здесь', 2400); }, 1800);
+  sfx.knock(2);
+}
+function onPhase4() {
+  const st = $('#sysStatus');
+  if (st) st.textContent = 'СОСТОЯНИЕ: ВЫХОД ОТКЛЮЧЁН · ОНО ЖДЁТ';
+  glitchBurst({ dur: 900, shake: 'hard', pixels: 14 });
+}
+
+/** Призрак нажимает чекбокс соглашения */
+function ghostAgree() {
+  const chk = $('#chkAgree');
+  if (!chk || chk.disabled) { laterS(ghostAgree, 3000); return; }
+  ghost.moveTo(chk, {
+    onClick: () => {
+      chk.checked = true;
+      state.agreeGhosted = true;
+      sfx.tick();
+      laterS(() => { if (!state.busy) showError('СОГЛАСИЕ ПРИНЯТО ОТ ИМЕНИ: ТЫ.'); }, 1300);
+      laterS(() => { const b = $('#btnAgree'); if (b) b.disabled = false; }, 1200);
+      escalateTo(Math.max(state.phase, 2));
+    }
+  });
+}
+
+/* ---------- СКРИМЕРЫ ---------- */
+function nextScreamer() {
+  if (!state.screamers.s1) return 1;
+  if (!state.screamers.s2) return 2;
+  if (!state.screamers.s3) return 3;
+  return 0;
+}
+/** Единая точка входа для всех триггеров */
+async function triggerFrom(source) {
+  if (!state.entered || state.busy) return;
+  state.busy = true;
+  try {
+    state.lastInput = performance.now();
+    if (state.phase >= 4) { await runBSOD(); return; }
+    if (state.phase < 3) {
+      escalateTo(3);
+      await sleep(rand(600, 1300));           // задержка реакции перед рывком
+      if (!state.entered) return;
+    }
+    const n = nextScreamer();
+    if (n === 0) { await runBSOD(); return; }
+    await playScreamer(n, source);
+  } finally {
+    state.busy = false;
+    state.lastInput = performance.now();
+    sfx.restoreDrone();
+    lockScroll(false);
+  }
+}
+async function requestBSOD() {
+  if (state.busy || !state.entered) return;
+  state.busy = true;
+  try { await runBSOD(); }
+  finally {
+    state.busy = false;
+    sfx.restoreDrone();
+    lockScroll(false);
+    state.lastInput = performance.now();
+  }
+}
+async function playScreamer(n) {
+  lockScroll(true);
+  sfx.silence(0.9);                            // внезапная тишина — антиципация
+  await sleep(rand(750, 1250));
+  if (n === 1) await screamOne();
+  else if (n === 2) await screamTwo();
+  else await screamThree();
+  state.screamers['s' + n] = true;
+  if (nextScreamer() === 0) escalateTo(4);     // все три пройдены → финал
+}
+
+/* Скример №1 — внезапный: резкий зум, тряска, вспышка, крик */
+async function screamOne() {
+  const sc = $('#screamer');
+  const g = resizeScreamCanvas();
+  const cv = $('#screamCanvas');
+  showLayer(sc);
+  flashScreen();
+  screenShake('hard');
+  sfx.scream(1);
+  document.body.classList.add('chroma');
+  await anim(650, t => {
+    const e = easeOut(t);
+    drawFace(g, cv.width, cv.height, {
+      time: performance.now() / 1000,
+      scale: lerp(0.5, 2.4, e),
+      alpha: Math.min(1, t * 4),
+      smile: lerp(0.3, 1, e),
+      ox: Math.sin(t * 42) * 12 * (1 - t),
+      oy: Math.cos(t * 35) * 9 * (1 - t)
+    });
+  });
+  await anim(850, t => {                        // удержание с дрожью
+    drawFace(g, cv.width, cv.height, {
+      time: performance.now() / 1000,
+      scale: 2.4 + Math.sin(t * 26) * 0.07,
+      alpha: 1, smile: 1,
+      ox: Math.sin(t * 55) * 7, oy: Math.cos(t * 47) * 5
+    });
+  });
+  sc.classList.add('out');
+  await sleep(430);
+  hideLayer(sc);
+  document.body.classList.remove('chroma');
+  await showMsg('...ты в порядке? он не моргает.', 2300);
+}
+
+/* Скример №2 — ложная развязка: «Вы выжили», затем близкий тихий рывок */
+async function screamTwo() {
+  sfx.fakeCalm();
+  const es = $('#endscreen');
+  es.classList.remove('hidden');
+  const tiny = $('#winTiny');
+  const t1 = laterS(() => {                     // текст меняется, пока читаешь
+    if (state.busy && tiny) tiny.textContent = '...или ты думал, что вышли?';
+  }, 1700);
+  const t2 = laterS(() => {
+    if (state.busy && tiny) tiny.textContent = 'спасибо за наблюдение. оно продолжается.';
+  }, 2300);
+  await waitForClickOr(rand(2400, 3000));       // 2–3 секунды покоя
+  es.classList.add('hidden');
+  // — второй, более БЛИЗКИЙ и тихий скример с шёпотом —
+  const sc = $('#screamer');
+  const g = resizeScreamCanvas();
+  const cv = $('#screamCanvas');
+  showLayer(sc);
+  screenShake('hard');
+  sfx.screamClose();                            // тише + громкий шёпот поверх
+  pixels.spawn(16, 900);
+  await anim(700, t => {
+    const e = easeOut(t);
+    drawFace(g, cv.width, cv.height, {
+      time: performance.now() / 1000,
+      scale: lerp(1.5, 4.6, e),
+      alpha: Math.min(1, t * 5),
+      smile: 1,
+      ox: -cv.width * 0.10 * e,
+      oy: -cv.height * 0.05 * e
+    });
+  });
+  await anim(750, t => {
+    drawFace(g, cv.width, cv.height, {
+      time: performance.now() / 1000,
+      scale: 4.6 + Math.sin(t * 30) * 0.1,
+      alpha: 1, smile: 1,
+      ox: -cv.width * 0.10 + Math.sin(t * 60) * 8,
+      oy: -cv.height * 0.05 + Math.cos(t * 52) * 6
+    });
+  });
+  sc.classList.add('out');
+  await sleep(430);
+  hideLayer(sc);
+  await showMsg('...продолжение следует. ты никуда не вышел.', 2200);
+}
+
+/* Скример №3 — психологический: лицо проявляется из темноты под
+   сердцебиение, затем резкий рывок к камере */
+async function screamThree() {
+  const sc = $('#screamer');
+  const g = resizeScreamCanvas();
+  const cv = $('#screamCanvas');
+  showLayer(sc);
+  // 4 удара сердца по ~1.1 с, лицо проявляется
+  const beats = [];
+  for (let i = 0; i < 4; i++) beats.push(setTimeout(() => { if (state.busy) sfx.heartbeat(); }, i * 1100));
+  await anim(4300, t => {
+    drawFace(g, cv.width, cv.height, {
+      time: performance.now() / 1000,
+      scale: (0.85 + 0.33 * t) * (1 + 0.025 * Math.sin(t * 4 * Math.PI * 2)),
+      alpha: Math.pow(t, 1.6) * 0.92,
+      smile: lerp(0.15, 0.7, t),
+      ox: Math.sin(t * 2.4) * 10, oy: Math.cos(t * 1.7) * 8
+    });
+  });
+  beats.forEach(clearTimeout);
+  // — РЫВОК К КАМЕРЕ —
+  sfx.scream(0.95);
+  flashScreen();
+  screenShake('hard');
+  document.body.classList.add('chroma');
+  await anim(380, t => {
+    const e = easeIn(t);
+    drawFace(g, cv.width, cv.height, {
+      time: performance.now() / 1000,
+      scale: lerp(1.18, 5.4, e),
+      alpha: 0.95, smile: 1,
+      ox: lerp(0, -cv.width * 0.05, e),
+      oy: lerp(0, cv.height * 0.10, e)
+    });
+  });
+  await sleep(600);
+  sc.classList.add('out');
+  await sleep(430);
+  hideLayer(sc);
+  document.body.classList.remove('chroma');
+  await showMsg('...теперь ты часть архива.', 2200);
+}
+
+/* ---------- ФАЗА 4: фейковый BSOD → распад на пиксели → петля ---------- */
+async function runBSOD() {
+  lockScroll(true);
+  sfx.silence(0.4);
+  sfx.bsodHum();
+  const bs = $('#bsod'), pre = $('#bsodText');
+  bs.classList.remove('hidden');
+  const lines = [
+    'ВАША ОПЕРАЦИОННАЯ СИСТЕМА ПРЕРВАНА.',
+    '',
+    'Если это первый раз, перезагрузите компьютер.',
+    'Если это повторяется — не перезагружайте.',
+    '',
+    '*** STOP: 0x00000050 (0x8871AFD3, 0x00000002, 0x00000000, 0x00000013)',
+    '',
+    'Собирается дамп физической памяти...',
+    'Завершение дампа: 34% ... 68% ... 100%',
+    'Физическая память: 131072 КБ',
+    '',
+    'Ошибка: НЕДОСТАТОЧНО ПАМЯТИ ДЛЯ ОПИСАНИЯ ВАС.',
+    'Ошибка: процесс user.exe не завершится — его уже нет.',
+    '',
+    'Техническая информация:',
+    '*** 0x13 — ВЫХОД НЕ ПРЕДУСМОТРЕН АРХИТЕКТУРОЙ'
+  ];
+  pre.textContent = '';
+  for (const line of lines) {
+    pre.textContent += line + '\n';
+    await sleep(REDUCE ? 8 : rand(40, 105));
+  }
+  await sleep(650);
+  pre.textContent += '\n...мы не можем тебя выгрузить.\n';
+  bs.classList.add('flick');
+  sfx.glitch();
+  await sleep(1650);
+  bs.classList.remove('flick');
+  await pixelDissolve();                        // распад на пиксели
+  hideLayer(bs);
+  await sleep(280);
+  $('#dissolve').classList.add('hidden');
+  loopRestart();
+}
+/** Экран распадается: ячейки сетки заполняются чёрным/шумом/синим */
+async function pixelDissolve() {
+  const cv = $('#dissolve');
+  const g = cv.getContext && cv.getContext('2d');
+  if (!g) return;
+  cv.classList.remove('hidden');
+  cv.width = innerWidth; cv.height = innerHeight;   // крупные «пиксели» — намеренно
+  const cell = Math.max(12, Math.round(Math.min(innerWidth, innerHeight) / 40));
+  const cols = Math.ceil(innerWidth / cell), rows = Math.ceil(innerHeight / cell);
+  const total = cols * rows;
+  const order = [];
+  for (let i = 0; i < total; i++) order.push(i);
+  for (let i = total - 1; i > 0; i--) {             // перемешивание
+    const j = randi(0, i);
+    const tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+  }
+  await anim(1700, t => {
+    const n = Math.floor(t * total);
+    g.clearRect(0, 0, cv.width, cv.height);
+    for (let i = 0; i < n; i++) {
+      const idx = order[i], cx = (idx % cols) * cell, cy = Math.floor(idx / cols) * cell;
+      const frontier = i > n - 70;
+      if (frontier && Math.random() < 0.35)
+        g.fillStyle = pick(['#0d1f9e', '#ffffff', '#000000', '#ff4040', '#7f7fff']);
+      else
+        g.fillStyle = Math.random() < 0.9 ? '#000000' : '#050510';
+      g.fillRect(cx, cy, cell, cell);
+    }
+    // шум на границе распада
+    for (let k = 0; k < 26; k++) {
+      const idx = order[clamp(Math.floor(n + rand(-12, 12)), 0, total - 1)];
+      const cx = (idx % cols) * cell, cy = Math.floor(idx / cols) * cell;
+      g.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,.75)' : 'rgba(0,0,0,.95)';
+      g.fillRect(cx + rand(0, Math.max(1, cell - 4)), cy + rand(0, Math.max(1, cell - 4)),
+                 rand(2, 7), rand(2, 7));
+    }
+  });
+}
+
+/* ---------- ПЕТЛЯ: «Ты уже здесь. Выхода нет.» ---------- */
+function applyLoopTexts() {
+  const titles = [
+    'Ты уже здесь. Выхода нет.',
+    'Добро пожаловать домой. Снова.',
+    'Попытка №' + (state.loop + 1) + ' не поможет.'
+  ];
+  const t = titles[(state.loop - 1) % titles.length];
+  const h1 = $('#gateTitle');
+  if (h1) { h1.textContent = t; h1.setAttribute('data-text', t); }
+  const hint = $('#gateHint');
+  if (hint) hint.textContent = 'звук стал громче. и искажённее. · попытка №' + state.loop;
+  const st = $('#sysStatus');
+  if (st) st.textContent = 'СОСТОЯНИЕ: ВЫ УЖЕ ЗДЕСЬ · ПОПЫТКА ' + state.loop;
+  const fn = $('#footNote');
+  if (fn) fn.textContent = 'архив не закрывается. он только притворяется. попытка №' + state.loop;
+  // новая запись дневника
+  if (!$('#loopEntry')) {
+    const sec = $('#diary');
+    if (sec) {
+      const a = document.createElement('article');
+      a.className = 'entry'; a.id = 'loopEntry';
+      a.innerHTML =
+        '<div class="entry-h"><h3>?? — ты читал это</h3><span class="mark">+</span></div>' +
+        '<div class="entry-b"><p>Сколько раз ты уже дошёл до этой строки? Мы считали.</p>' +
+        '<p>Каждый раз ты думал, что вышел. <b>Мы каждый раз ждали.</b></p></div>';
+      sec.appendChild(a);
+      bindEntry(a.querySelector('.entry-h'));
+    }
+  }
+  document.title = 'АРХИВ-13';
+}
+function loopRestart() {
+  clearAllTimers();
+  state.loop++;
+  state.phase = 1;
+  state.entered = false;
+  state.screamers = { s1: false, s2: false, s3: false };
+  state.bottomArmed = true;
+  state.wordArmed = true;
+  state.idleNoticed = false;
+  state.ghostDone = false;
+  state.popupShown = false;
+  state.agreeGhosted = false;
+  state.interactions = 0;
+  state.tabLeft = false;
+  state.closeAttempt = false;
+  state.ambientStarted = false;      // фоновые циклы перезапускаются при входе
+  // эскалация: громче и искажённее с каждой петлёй
+  const li = Math.min(state.loop, 2);
+  sfx.setDrive([8, 16, 26][li]);
+  sfx.setDrone([0.32, 0.5, 0.72][li]);
+  grain.set(0.14 + 0.05 * li);
+  document.body.classList.toggle('looped', state.loop > 0);
+  document.body.classList.remove('p2', 'p3', 'chroma', 'glitching');
+  const w = $('#world');
+  w.classList.remove('warp', 'inverting', 'huing', 'shaking', 'shakingHard');
+  applyLoopTexts();
+  // уборка слоёв
+  $('#errLayer').innerHTML = '';
+  $('#popup').classList.add('hidden');
+  $('#endscreen').classList.add('hidden');
+  hideLayer($('#screamer'));
+  hideMsg();
+  $('#safeExit').classList.add('hidden');
+  const p = $('#page');
+  if (p) { p.scrollTop = 0; p.classList.remove('locked'); }
+  // снова — ворота
+  showGate();
+}
+function showGate() {
+  $('#gate').classList.remove('hidden');
+  room.set(true);
+}
+function hideGate() {
+  $('#gate').classList.add('hidden');
+  room.set(false);
+}
+
+/* ---------- ВХОД НА САЙТ ---------- */
+async function enterSite() {
+  if (state.entered) return;
+  sfx.init();
+  sfx.resume();
+  state.entered = true;
+  state.phase = 1;
+  state.enterAt = performance.now();
+  state.lastInput = performance.now();
+  hideGate();
+  eyes.set(true);
+  const li = Math.min(state.loop, 2);
+  sfx.setDrone([0.32, 0.5, 0.72][li]);
+  sfx.restoreDrone();
+  try { history.pushState({ a: 13 }, ''); } catch (e) {}
+  if (!state.ambientStarted) { state.ambientStarted = true; ambientLoop(); }
+  // фаза 1 → 2: время или вовлечённость
+  laterS(() => {
+    if (state.entered && state.phase === 1 && !state.busy) escalateTo(2);
+  }, 22000);
+  // едва слышный первый шёпот
+  laterS(() => { if (state.entered && state.phase === 1) sfx.whisper(0.07, 1.8); }, 4500);
+  await showMsg(state.loop ? 'доступ разрешён. снова.' : 'доступ разрешён.', 1700);
+}
+
+/* ---------- ТРИГГЕРЫ ---------- */
+function markInput() { state.lastInput = performance.now(); }
+
+/** Кнопки «Выйти» */
+function onExitClick() {
+  markInput();
+  state.interactions++;
+  if (state.busy) return;
+  sfx.tick();
+  if (!state.entered) return;
+  if (state.phase >= 4) { requestBSOD(); return; }
+  if (state.phase < 2) {
+    // фаза 1: ложное спокойствие — отказ после задержки
+    laterS(() => {
+      if (state.busy || !state.entered) return;
+      showError('ОШИБКА: МОДУЛЬ ВЫХОДА НЕ НАЙДЕН. ПОПРОБУЙТЕ ПОЗЖЕ.');
+      sfx.knock(2);
+    }, 1400);
+    return;
+  }
+  triggerFrom('exit');
+}
+
+/** Определённое слово → скример (с задержкой-реакцией) */
+const BAD_WORDS = ['помоги', 'помощь', 'помогите', 'выход', 'выхода', 'выхода нет',
+                   'покинуть', 'боюсь', 'уходи', 'хватит', 'спаси',
+                   'help', 'exit', 'save', 'stop'];
+function checkWord(v, source) {
+  if (!state.wordArmed || !v) return;
+  const words = String(v).toLowerCase().split(/[^a-zа-яё0-9]+/).filter(Boolean);
+  const hit = words.some(w =>
+    BAD_WORDS.includes(w) ||
+    (w.length >= 5 && BAD_WORDS.some(b => w.includes(b)))
+  );
+  if (!hit) return;
+  state.wordArmed = false;
+  markInput();
+  laterS(() => {
+    if (state.busy || !state.entered) return;
+    showError(source === 'keys'
+      ? 'КЛАВИША ЗАФИКСИРОВАНА. ОНО ЧИТАЕТ, ЧТО ТЫ ПИШЕШЬ.'
+      : 'ЗАПИСЬ ПРИНЯТА. ОНО ПОНЯЛО ТЕБЯ.');
+    triggerFrom('word');
+  }, rand(1500, 2300));
+}
+
+/** Один тик монитора бездействия */
+function idleTick() {
+  if (!state.entered || state.busy) return;
+  const idle = performance.now() - state.lastInput;
+  if (state.phase >= 2) {
+    const limit = state.phase >= 4 ? 12000 : 10000;   // >10 с бездействия → скример/финал
+    if (idle > limit) triggerFrom('idle');
+  } else if (state.phase === 1 && idle > 10000 && !state.idleNoticed) {
+    state.idleNoticed = true;
+    sfx.whisper(0.08, 1.8);
+    laterS(() => {
+      if (state.entered && state.phase === 1 && !state.busy)
+        showMsg('...ты ещё там?', 2600);
+    }, 1500);                                     // реакция с задержкой
+  }
+}
+
+/** Мигание title в фазе 3+ */
+function titleFlick() {
+  if (state.phase >= 3 && state.entered && !state.busy)
+    document.title = document.title === 'АРХИВ-13' ? 'ОН ЗДЕСЬ' : 'АРХИВ-13';
+  else if (document.title !== 'АРХИВ-13')
+    document.title = 'АРХИВ-13';
+}
+
+/** Фоновые шёпоты/скрипы/стуки */
+function ambientLoop() {
+  laterS(() => {
+    if (state.entered && !state.busy) {
+      const r = Math.random();
+      if (state.phase >= 3) {
+        if (r < 0.5) sfx.whisper(rand(0.16, 0.28), rand(1.4, 2.6));
+        else if (r < 0.7) sfx.knock(randi(1, 2));
+        else if (r < 0.86) sfx.creak();
+        else sfx.crack();
+      } else if (state.phase >= 2) {
+        if (r < 0.55) sfx.whisper(rand(0.1, 0.2), rand(1.2, 2.2));
+        else if (r < 0.8) sfx.creak();
+        else sfx.knock(1);
+      } else {
+        sfx.whisper(rand(0.05, 0.1), rand(1.2, 2));   // едва слышно
+      }
+    }
+    ambientLoop();
+  }, state.phase >= 3 ? rand(5000, 12000)
+     : state.phase >= 2 ? rand(8000, 17000)
+     : rand(14000, 28000));
+}
+
+/** Раскрытие записей дневника */
+function bindEntry(h) {
+  if (!h || h._bound) return;
+  h._bound = true;
+  h.addEventListener('click', () => {
+    const art = h.closest('.entry');
+    if (art) art.classList.toggle('open');
+    sfx.tick();
+    markInput();
+    state.interactions++;
+    if (state.phase === 1 && !state.busy &&
+        (state.interactions >= 3 || performance.now() - (state.enterAt || 0) > 15000))
+      escalateTo(2);
+  });
+}
+
+/* ======================== ИНИЦИАЛИЗАЦИЯ ======================== */
+function unlockAudio() { sfx.init(); sfx.resume(); }
+
+function init() {
+  /* — HUD: переключатель звука — */
+  const bs = $('#btnSound');
+  function renderSound() {
+    bs.textContent = 'Звук: ' + (state.muted ? 'выкл' : 'вкл');
+    bs.classList.toggle('off', state.muted);
+    bs.setAttribute('aria-pressed', String(!state.muted));
+  }
+  renderSound();
+  bs.addEventListener('click', e => {
+    e.stopPropagation();
+    state.muted = !state.muted;
+    if (!state.muted) { sfx.init(); sfx.resume(); sfx.setMuted(false); sfx.restoreDrone(); }
+    else sfx.setMuted(true);
+    renderSound();
+  });
+
+  /* — аудио разблокируется любым жестом (политика автоплея) — */
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev =>
+    document.addEventListener(ev, unlockAudio, { passive: true }));
+
+  /* — ворота — */
+  room.set(true);
+  $('#btnEnter').addEventListener('click', enterSite);
+  makeRunaway($('#btnFlee'), 3, () => {           // «Уйти» убегает, но в итоге даёт выход
+    state.entered = false;
+    hideGate();
+    $('#safeExit').classList.remove('hidden');
+    eyes.set(false);
+    sfx.silence(1.2);
+  });
+  $('#btnBackFromSafe').addEventListener('click', () => {
+    $('#safeExit').classList.add('hidden');
+    showGate();
+    sfx.restoreDrone();
+  });
+
+  /* — контент: дневник, навигация — */
+  $$('.entry-h').forEach(bindEntry);
+  armReadingMutation();
+  $$('#nav a').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    const el = $(a.getAttribute('href'));
+    const p = $('#page');
+    if (el && p) p.scrollTo({ top: Math.max(0, el.offsetTop - 70),
+                              behavior: REDUCE ? 'auto' : 'smooth' });
+    sfx.tick();
+    markInput();
+    state.interactions++;
+  }));
+
+  /* — кнопки выхода — */
+  $('#btnExit').addEventListener('click', onExitClick);
+  $('#btnExit2').addEventListener('click', onExitClick);
+
+  /* — гостевая книга: отправка + живой ввод слова-триггера — */
+  $('#guestForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const input = $('#guestInput');
+    const v = input.value.trim();
+    if (!v || state.busy) return;
+    markInput();
+    sfx.tick();
+    state.interactions++;
+    const li = document.createElement('li');
+    li.textContent = v;
+    $('#guestList').appendChild(li);
+    input.value = '';
+    // запись мутирует, пока её читают
+    laterS(() => {
+      if (state.busy) return;
+      li.textContent = mutateStr(v, 0.32) + (Math.random() < 0.5 ? ' — ОНО ПОНЯЛО' : '');
+    }, rand(1400, 2300));
+    checkWord(v, 'guest');
+  });
+  $('#guestInput').addEventListener('input', () => {
+    markInput();
+    checkWord($('#guestInput').value, 'guest');
+  });
+
+  /* — живой ввод слова ЛЮБОЙ клавиатурой на странице — */
+  let keyBuf = '';
+  window.addEventListener('keydown', e => {
+    markInput();
+    if (e.key && e.key.length === 1) {
+      keyBuf = (keyBuf + e.key.toLowerCase()).slice(-16);
+      checkWord(keyBuf, 'keys');
+    }
+  });
+
+  /* — скролл: конец страницы + скрытые строки — */
+  const page = $('#page');
+  page.addEventListener('scroll', () => {
+    markInput();
+    hidden.line();
+    if (!state.entered || !state.bottomArmed || state.busy) return;
+    if (page.scrollTop + page.clientHeight >= page.scrollHeight - 60) {
+      state.bottomArmed = false;
+      laterS(() => triggerFrom('bottom'), 700);
+      const rearm = () => {                      // перевооружение при прокрутке вверх
+        if (page.scrollTop < page.scrollHeight * 0.4) {
+          state.bottomArmed = true;
+          page.removeEventListener('scroll', rearm);
+        }
+      };
+      page.addEventListener('scroll', rearm, { passive: true });
+    }
+  }, { passive: true });
+
+  /* — скрытые буквы у курсора — */
+  if (FINE) window.addEventListener('pointermove', e => hidden.at(e.clientX, e.clientY),
+                                   { passive: true });
+
+  /* — соглашение: задержанная реакция — */
+  $('#chkAgree').addEventListener('change', () => {
+    if (state.busy) return;
+    markInput();
+    sfx.tick();
+    state.interactions++;
+    laterS(() => {
+      const c = $('#chkAgree'), b = $('#btnAgree');
+      if (!c || !b) return;
+      b.disabled = !c.checked;
+      if (c.checked && !state.busy) showError('ОТМЕТКА СОХРАНЕНА. ОТКАТ НЕВОЗМОЖЕН.');
+    }, 1300);
+  });
+  $('#btnAgree').addEventListener('click', () => {
+    if (state.busy) return;
+    sfx.tick();
+    escalateTo(Math.max(state.phase, 3));
+    glitchBurst({ dur: 700, shake: 'soft' });
+    laterS(() => {
+      if (state.busy) return;
+      showError('ВЫ ПРИНЯЛИ СОГЛАШЕНИЕ. ОТКАЗ УЖЕ БЫЛ ПОДПИСАН ВАМИ.');
+      sfx.whisper(0.3, 2.2, rand(-0.5, 0.5));
+    }, 1200);
+  });
+
+  /* — сворачивание/возврат во вкладку и попытка закрыть — */
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { state.tabLeft = true; return; }
+    if (!state.tabLeft) return;
+    state.tabLeft = false;
+    if (!state.entered || state.busy) return;
+    if (state.phase >= 2) triggerFrom('tab');
+    else laterS(() => { if (state.entered && state.phase === 1 && !state.busy)
+                        showMsg('...ты вернулся. мы не двигались.', 2600); }, 1200);
+  });
+  window.addEventListener('focus', () => {
+    sfx.resume();
+    if (state.closeAttempt) {
+      state.closeAttempt = false;
+      if (state.entered && !state.busy && state.phase >= 3) triggerFrom('tab');
+    }
+  });
+  window.addEventListener('beforeunload', e => {
+    if (state.entered && state.phase >= 3) {     // нативный диалог браузера — не alert()
+      state.closeAttempt = true;
+      e.preventDefault();
+      e.returnValue = ' ';
+      return ' ';
+    }
+  });
+
+  /* — кнопка «Назад» в браузере — */
+  window.addEventListener('popstate', () => {
+    if (!state.entered) return;
+    try { history.pushState({ a: 13 }, ''); } catch (e) {}
+    if (state.busy) return;
+    if (state.phase >= 4) requestBSOD();
+    else if (state.phase >= 3) triggerFrom('back');
+    else {
+      showError('НАЗАД НЕВОЗМОЖЕН. ВЫ УЖЕ ЗДЕСЬ.');
+      glitchBurst({ dur: 600, shake: 'soft' });
+    }
+  });
+
+  /* — мониторы — */
+  setInterval(idleTick, 400);
+  setInterval(titleFlick, 3500);
+
+  /* — ресайз-хендлеры — */
+  addEventListener('resize', () => { grain.resize(); pixels.resize(); });
+}
+
+/* — отметки ввода: сайт «замечает» любое движение — */
+['pointermove', 'pointerdown', 'wheel', 'touchstart'].forEach(ev =>
+  window.addEventListener(ev, markInput, { passive: true }));
+
+init();
+
+/* Отладочная ручка: позволяет проверять сценарий из консоли (необязательно) */
+window.__ARCHIVE13__ = { state, sfx, triggerFrom, requestBSOD, escalateTo, showError };
+
+})();
+</script>
+
+<!--
+================================================================================
+  АРХИВ-13 · КРАТКАЯ ИНСТРУКЦИЯ: ГДЕ КАКИЕ ТРИГГЕРЫ СРАБАТЫВАЮТ
+================================================================================
+  ФАЗА 0 — ЭКРАН ВХОДА
+    • «Войти» — запуск сайта и звука (первый жест = разблокировка AudioContext).
+    • «Уйти» — убегает от курсора 3 раза, потом действительно даёт выйти
+      (честный выход, вкладка не блокируется).
+
+  ФАЗА 1 — ЛОЖНОЕ СПОКОЙСТВИЕ (~20–25 с)
+    • Фон: гул 40–60 Гц, едва слышные шёпоты, CRT-сканлайны, виньетка.
+    • Клик по «Выйти» → через 1.5 с «МОДУЛЬ ВЫХОДА НЕ НАЙДЕН».
+    • Без действия >10 с → через 1.5 с сообщение «...ты ещё там?» (задержка).
+    • Переход в фазу 2: таймер ~22 с ИЛИ 3+ взаимодействия с контентом.
+
+  ФАЗА 2 — ПАРАНОЯЯ И ИСКАЖЕНИЯ
+    • Текст мутирует при наведении (реакция через 2–3 с), глитчи, инверсии,
+      хроматическая аберрация, рябь, битые пиксели, скрытые буквы у курсора.
+    • Призрак-курсор сам отмечает чекбокс соглашения (8–14 с после фазы).
+    • Попап-бюллетень: «Закрыть» убегает 4 раза, потом закрывается.
+    • Фейковые ошибки каждые 15–30 с («ОНО ЗА ТОБОЙ», «НЕ ОБОРАЧИВАЙСЯ»…),
+      крестик «не срабатывает» первые 0.7 с.
+    • Ввод слова-триггера (помоги / выход / боюсь / help / exit…) в гостевой
+      ИЛИ с любой клавиатуры страницы → через 1.5–2.3 с ошибка + скример.
+
+  ФАЗА 3 — СКРИМЕРЫ (очередь: №1 → №2 → №3)
+    Триггеры любого скримера (срабатывают по очереди):
+      – клик «Выйти» / «Выйти из архива»;
+      – бездействие >10 с (фаза 2+; в фазе 4 — 12 с);
+      – слово-триггер (см. выше);
+      – прокрутка до конца страницы (перевооружается при прокрутке вверх);
+      – сворачивание/переключение вкладки и возврат (visibilitychange);
+      – попытка закрыть вкладку (beforeunload — нативный диалог браузера)
+        и возврат фокуса;
+      – кнопка «Назад» в браузере (popstate);
+      – принятие «Соглашения» (переход в фазу).
+    • Скример №1 — внезапное лицо, зум, тряска, вспышка, крик.
+    • Скример №2 — «ВЫ ВЫЖИЛИ / СПАСИБО ЗА ИГРУ», через 2–3 с близкий
+      тихий рывок с шёпотом (можно ускорить тапом).
+    • Скример №3 — лицо медленно проявляется из темноты под сердцебиение
+      (~4.5 с), затем рывок к камере.
+    • Перед каждым скримером — внезапная тишина (гул затухает).
+
+  ФАЗА 4 — ФИНАЛЬНАЯ ЛОВУШКА (после всех трёх скримеров)
+    • Любой триггер (выход / бездействие 12 с / конец страницы / вкладка /
+      «Назад») → фейковый BSOD с печатью текста → распад на пиксели →
+      ПЕТЛЯ: экран входа с текстом «Ты уже здесь. Выхода нет.»,
+      гул громче и искажённее (drive + уровень), записи дневника изменены.
+    • Каждая следующая петля усиливает звук и тексты ещё сильнее.
+    • Честный выход из петли: кнопка «Уйти» на воротах (убегает 3 раза).
+
+  ОБЩЕЕ
+    • Кнопка «Звук: вкл/выкл» — правый верхний угол (на мобильном — низ).
+    • Звук полностью процедурный (Web Audio); без AudioContext — запасные
+      WAV в памяти; при выключенном звуке сайт работает без аудио.
+    • Никаких alert()/confirm(), только кастомные оверлеи.
+    • Офлайн: один файл index.html, без внешних библиотек и картинок.
+================================================================================
+-->
+</body>
+</html>
